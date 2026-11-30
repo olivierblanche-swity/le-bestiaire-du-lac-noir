@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import { validateCreature } from '../utils/creatureValidation.js'
 
 // Données de départ : à utiliser uniquement en l'absence de sauvegarde.
 // Une restauration localStorage ne doit pas réintroduire les monstres bannis.
@@ -96,14 +97,31 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
   }
 
+  function add(creature) {
+    if (Object.keys(validateCreature(creature)).length) return null
+
+    // Un UUID ne dépend ni du nombre de cartes ni des monstres déjà bannis.
+    let id = crypto.randomUUID()
+    while (creatures.value.some((existing) => existing.id === id)) id = crypto.randomUUID()
+    creatures.value.push({
+      id,
+      name: creature.name.trim(),
+      type: creature.type,
+      hp: creature.hp,
+      attack: creature.attack,
+      defense: creature.defense,
+      legend: creature.legend.trim(),
+    })
+    return id
+  }
+
   // Les refs retournées constituent l’état partagé, visible dans Vue DevTools.
   return {
     creatures, favoriteIds,
     favorites, favoritesCount, totalHp, totalAttack, averageAttack,
-    toggleFavorite, remove,
+    toggleFavorite, remove, add,
   }
 })
 
 // Étapes suivantes :
-// Action : add(creature).
 // Persistance : sauvegarder et restaurer les données avec localStorage.

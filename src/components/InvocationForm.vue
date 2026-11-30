@@ -1,10 +1,41 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { nextTick, reactive, ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import { useBestiaryStore } from '../stores/bestiary'
+import { creatureTypes, validateCreature } from '../utils/creatureValidation'
+
+const router = useRouter()
+const bestiary = useBestiaryStore()
+const formElement = ref(null)
+const submitting = ref(false)
+const creature = reactive({ name: '', type: 'Lac', hp: '', attack: '', defense: '', legend: '' })
+const errors = ref({})
+
+// Pendant la saisie, on retire seulement une erreur déjà affichée et corrigée.
+function clearResolvedError(field) {
+  if (errors.value[field] && !validateCreature(creature)[field]) delete errors.value[field]
+}
+
+async function submit() {
+  if (submitting.value) return
+  errors.value = validateCreature(creature)
+  if (Object.keys(errors.value).length) {
+    await nextTick()
+    formElement.value.querySelector('[aria-invalid="true"]')?.focus()
+    return
+  }
+  submitting.value = true
+  try {
+    if (bestiary.add(creature) !== null) await router.push({ name: 'bestiary' })
+  } finally {
+    submitting.value = false
+  }
+}
 </script>
 
 <template>
-  <!-- Formulaire statique du template : saisie et validation à l’étape 12. -->
-<form @submit.prevent
+  <!-- Validation personnalisée pour afficher les messages près des champs. -->
+<form ref="formElement" novalidate @submit.prevent="submit"
           class="paper relative space-y-6 border-[6px] border-double border-encre p-7 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)]"
         >
           <span
@@ -14,63 +45,84 @@ import { RouterLink } from 'vue-router'
 
           <div>
             <label for="nom" class="block font-display text-xl tracking-widest"
-              >Nom</label
+              >Nom (obligatoire, 2 à 30 caractères)</label
             >
             <input
               id="nom"
+              v-model="creature.name"
+              name="name" required minlength="2" maxlength="30"
+              :aria-invalid="Boolean(errors.name)"
+              :aria-describedby="errors.name ? 'name-error' : undefined"
+              @input="clearResolvedError('name')"
               type="text"
               placeholder="Ex. : L'Ombre du ponton"
               class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
             />
-            <p class="mt-1 text-base text-sang">⚠ Le nom est obligatoire.</p>
+            <p v-if="errors.name" id="name-error" class="mt-1 text-base text-sang">{{ errors.name }}</p>
           </div>
 
           <div>
             <label for="type" class="block font-display text-xl tracking-widest"
-              >Type</label
+              >Type (obligatoire)</label
             >
             <select
               id="type"
+              v-model="creature.type" name="type" required
+              :aria-invalid="Boolean(errors.type)"
+              :aria-describedby="errors.type ? 'type-error' : undefined"
+              @change="clearResolvedError('type')"
               class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
             >
-              <option>Lac</option>
-              <option>Marais</option>
-              <option>Spectre</option>
-              <option>Bête</option>
-              <option>Savant</option>
+              <option v-for="type in creatureTypes" :key="type" :value="type">{{ type }}</option>
             </select>
+            <p v-if="errors.type" id="type-error" class="mt-1 text-base text-sang">{{ errors.type }}</p>
           </div>
 
           <div class="grid grid-cols-3 gap-4">
             <div>
               <label for="pv" class="block font-display text-xl tracking-widest"
-                >♥ PV</label
+                >♥ PV (1–200)</label
               >
               <input
                 id="pv"
+                v-model.number="creature.hp" name="hp" required min="1" max="200" step="any"
+                :aria-invalid="Boolean(errors.hp)"
+                :aria-describedby="errors.hp ? 'hp-error' : undefined"
+                @input="clearResolvedError('hp')"
                 type="number"
                 class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
               />
+              <p v-if="errors.hp" id="hp-error" class="mt-1 text-base text-sang">{{ errors.hp }}</p>
             </div>
             <div>
               <label for="atk" class="block font-display text-xl tracking-widest"
-                >♠ Attaque</label
+                >♠ Attaque (0–50)</label
               >
               <input
                 id="atk"
+                v-model.number="creature.attack" name="attack" required min="0" max="50" step="any"
+                :aria-invalid="Boolean(errors.attack)"
+                :aria-describedby="errors.attack ? 'attack-error' : undefined"
+                @input="clearResolvedError('attack')"
                 type="number"
                 class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
               />
+              <p v-if="errors.attack" id="attack-error" class="mt-1 text-base text-sang">{{ errors.attack }}</p>
             </div>
             <div>
               <label for="def" class="block font-display text-xl tracking-widest"
-                >♦ Défense</label
+                >♦ Défense (0–50)</label
               >
               <input
                 id="def"
+                v-model.number="creature.defense" name="defense" required min="0" max="50" step="any"
+                :aria-invalid="Boolean(errors.defense)"
+                :aria-describedby="errors.defense ? 'defense-error' : undefined"
+                @input="clearResolvedError('defense')"
                 type="number"
                 class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
               />
+              <p v-if="errors.defense" id="defense-error" class="mt-1 text-base text-sang">{{ errors.defense }}</p>
             </div>
           </div>
 
@@ -78,19 +130,25 @@ import { RouterLink } from 'vue-router'
             <label
               for="legende"
               class="block font-display text-xl tracking-widest"
-              >Légende (facultatif)</label
+              >Légende (facultatif, 80 caractères maximum)</label
             >
             <textarea
               id="legende"
+              v-model="creature.legend" name="legend" maxlength="80"
+              :aria-invalid="Boolean(errors.legend)"
+              :aria-describedby="errors.legend ? 'legend-error' : undefined"
+              @input="clearResolvedError('legend')"
               rows="3"
               placeholder="Une phrase qui fait frissonner…"
               class="w-full border-2 border-encre/40 bg-transparent px-2 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
             ></textarea>
+            <p v-if="errors.legend" id="legend-error" class="mt-1 text-base text-sang">{{ errors.legend }}</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-5">
             <button
               type="submit"
+              :disabled="submitting"
               class="border-2 border-sang bg-sang px-5 py-2 font-display text-2xl tracking-widest text-papier hover:brightness-110"
             >
               ☠ Invoquer
