@@ -1,6 +1,7 @@
-import { computed, ref } from 'vue'
+﻿import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { validateCreature } from '../utils/creatureValidation.js'
+import { loadBestiary, saveBestiary } from '../utils/bestiaryStorage.js'
 
 // Données de départ : à utiliser uniquement en l'absence de sauvegarde.
 // Une restauration localStorage ne doit pas réintroduire les monstres bannis.
@@ -62,9 +63,17 @@ export const initialCreatures = [
 ]
 
 export const useBestiaryStore = defineStore('bestiary', () => {
-  // Copier chaque objet préserve le tableau de départ quand le store évolue.
-  const creatures = ref(initialCreatures.map((creature) => ({ ...creature })))
-  const favoriteIds = ref([])
+  // Restaurer avant d’afficher une vue, même en arrivant directement sur /invoquer.
+  const saved = loadBestiary()
+  const creatures = ref(saved ? saved.creatures : initialCreatures.map((creature) => ({ ...creature })))
+  const favoriteIds = ref(saved ? saved.favoriteIds : [])
+
+  watch(
+    () => ({ creatures: creatures.value, favoriteIds: favoriteIds.value }),
+    (state) => saveBestiary(state),
+    // deep suit aussi les ajouts dans les tableaux ; immediate initialise la sauvegarde.
+    { deep: true, immediate: true, flush: 'post' },
+  )
 
   // Ces valeurs se recalculent depuis l’état : aucun compteur à synchroniser.
   const favorites = computed(() =>
@@ -122,6 +131,3 @@ export const useBestiaryStore = defineStore('bestiary', () => {
     toggleFavorite, remove, add,
   }
 })
-
-// Étapes suivantes :
-// Persistance : sauvegarder et restaurer les données avec localStorage.
