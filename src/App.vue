@@ -1,16 +1,19 @@
 <script setup>
 
-import headerComponent from './components/Footer.vue';
-import mainComponent from './components/Main.vue';
-import footerComponent from './components/Footer.vue';
+import Header from './components/Header.vue'
+import BestiaryView from './views/BestiaryView.vue'
+import Footer from './components/Footer.vue'
 
 </script>
 
 <template>
 
-<header-component />
-<main-component />
-<footer-component />
+<Header />
+<main>
+  <!-- À remplacer par RouterView lorsque Vue Router sera configuré. -->
+  <BestiaryView />
+</main>
+<Footer />
 
 </template>
 
