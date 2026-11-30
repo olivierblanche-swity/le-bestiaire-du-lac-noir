@@ -1,3 +1,6 @@
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
+
 // Données de départ : à utiliser uniquement en l'absence de sauvegarde.
 // Une restauration localStorage ne doit pas réintroduire les monstres bannis.
 export const initialCreatures = [
@@ -57,8 +60,16 @@ export const initialCreatures = [
   },
 ]
 
-// Futur store Pinia : useBestiaryStore.
-// État : creatures et identifiants des favoris.
+export const useBestiaryStore = defineStore('bestiary', () => {
+  // Copier chaque objet préserve le tableau de départ quand le store évolue.
+  const creatures = ref(initialCreatures.map((creature) => ({ ...creature })))
+  const favoriteIds = ref([])
+
+  // Les refs retournées constituent l’état partagé, visible dans Vue DevTools.
+  return { creatures, favoriteIds }
+})
+
+// Étapes suivantes :
 // Calculs : favorites, favoritesCount, totalHp, totalAttack, averageAttack.
 // Actions : toggleFavorite(id), remove(id), add(creature).
 // Persistance : sauvegarder et restaurer les données avec localStorage.
