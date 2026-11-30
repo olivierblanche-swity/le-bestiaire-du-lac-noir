@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 // Données de départ : à utiliser uniquement en l'absence de sauvegarde.
@@ -65,6 +65,20 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   const creatures = ref(initialCreatures.map((creature) => ({ ...creature })))
   const favoriteIds = ref([])
 
+  // Ces valeurs se recalculent depuis l’état : aucun compteur à synchroniser.
+  const favorites = computed(() =>
+    creatures.value.filter((creature) => favoriteIds.value.includes(creature.id)),
+  )
+  const favoritesCount = computed(() => favorites.value.length)
+  const totalHp = computed(() => favorites.value.reduce((sum, creature) => sum + creature.hp, 0))
+  const totalAttack = computed(() =>
+    favorites.value.reduce((sum, creature) => sum + creature.attack, 0),
+  )
+  // Éviter la division par zéro lorsque la liste des favoris est vide.
+  const averageAttack = computed(() =>
+    favoritesCount.value === 0 ? 0 : totalAttack.value / favoritesCount.value,
+  )
+
   function toggleFavorite(id) {
     // Seule une créature encore présente peut devenir favorite.
     if (!creatures.value.some((creature) => creature.id === id)) return
@@ -83,10 +97,13 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   }
 
   // Les refs retournées constituent l’état partagé, visible dans Vue DevTools.
-  return { creatures, favoriteIds, toggleFavorite, remove }
+  return {
+    creatures, favoriteIds,
+    favorites, favoritesCount, totalHp, totalAttack, averageAttack,
+    toggleFavorite, remove,
+  }
 })
 
 // Étapes suivantes :
-// Calculs : favorites, favoritesCount, totalHp, totalAttack, averageAttack.
 // Action : add(creature).
 // Persistance : sauvegarder et restaurer les données avec localStorage.
