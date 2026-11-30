@@ -1,12 +1,16 @@
-// Routes prêtes pour la future configuration de Vue Router.
-// À faire : createRouter avec createWebHashHistory, puis app.use(router) dans main.js.
-export const routes = [
-  {
-    path: '/',
-    component: () => import('../views/BestiaryView.vue'),
-  },
-  {
-    path: '/invoquer',
-    component: () => import('../views/InvocationView.vue'),
-  },
-]
+import { createRouter, createWebHashHistory } from 'vue-router'
+
+const router = createRouter({
+  // Le chemin après # reste côté navigateur : aucun réglage serveur nécessaire.
+  history: createWebHashHistory(),
+  routes: [
+    {
+      path: '/',
+      name: 'bestiary',
+      // import() charge la vue à la demande et crée un fichier séparé au build.
+      component: () => import('../views/BestiaryView.vue'),
+    },
+  ],
+})
+
+export default router

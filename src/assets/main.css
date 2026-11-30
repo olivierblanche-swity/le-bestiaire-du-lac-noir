@@ -71,6 +71,23 @@
 }
 
 @layer components {
+      /* Papier jauni */
+      .paper {
+        background-color: var(--color-papier);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .5 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+      }
+      /* Bords de pellicule */
+      .film {
+        background-color: #14120f;
+        background-image: radial-gradient(
+          circle,
+          rgba(232, 220, 184, 0.75) 4px,
+          transparent 5px
+        );
+        background-size: 20px 24px;
+        background-position: center;
+      }
+
   .poster-title {
     text-shadow: 3px 3px 0 var(--color-sang);
   }
