@@ -9,7 +9,7 @@ import Footer from './components/Footer.vue'
 <template>
 
 <Header />
-<main>
+<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
   <!-- À remplacer par RouterView lorsque Vue Router sera configuré. -->
   <BestiaryView />
 </main>

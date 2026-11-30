@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Les couleurs et polices du template deviennent des classes Tailwind :
+   text-ocre, bg-abysse, font-title, etc. */
+@theme {
+  --font-title: "Creepster", cursive;
+  --font-display: "Bebas Neue", sans-serif;
+  --font-type: "Special Elite", monospace;
+  --color-abysse: #050b0a;
+  --color-lac: #0d1f1c;
+  --color-marais: #1f4a42;
+  --color-algue: #6f9a5f;
+  --color-papier: #e8dcb8;
+  --color-encre: #2a1c10;
+  --color-sang: #a31d1d;
+  --color-ocre: #d9a441;
+}
+
+@layer base {
+  body {
+    min-height: 100vh;
+    font-family: var(--font-type);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--color-papier);
+    overflow-wrap: anywhere;
+    background: radial-gradient(ellipse at 50% -10%, var(--color-marais) 0%, var(--color-lac) 45%, var(--color-abysse) 100%);
+    background-attachment: fixed;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  h1 {
+    margin-block-end: 2rem;
+    font-family: var(--font-title);
+    font-size: 2.25rem;
+    color: var(--color-ocre);
+    text-shadow: 3px 3px 0 var(--color-sang);
+  }
+
+  h2 {
+    margin-block: 1rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+  }
+
+  /* Grain et vignettage sont décoratifs : ils laissent passer les clics. */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  body::before {
+    z-index: 50;
+    opacity: 0.22;
+    mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  }
+
+  body::after {
+    z-index: 51;
+    background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 65%) 100%);
+  }
+}
+
+@layer components {
+  .poster-title {
+    text-shadow: 3px 3px 0 var(--color-sang);
+  }
+}
