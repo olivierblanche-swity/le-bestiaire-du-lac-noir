@@ -1,12 +1,17 @@
 <script setup>
+import { computed } from 'vue'
+import { useBestiaryStore } from '../stores/bestiary'
+
 // La carte reçoit une créature pour l’afficher, sans modifier ses données.
-defineProps({
+const props = defineProps({
   creature: { type: Object, required: true },
 })
+const bestiary = useBestiaryStore()
+// L’état visuel se déduit des identifiants favoris conservés dans le store.
+const isFavorite = computed(() => bestiary.favoriteIds.includes(props.creature.id))
 </script>
 
 <template>
-  <!-- Les deux premiers favoris sont encore une illustration fixe du template. -->
 <article
     :class="creature.id % 2 ? '-rotate-1' : 'rotate-1'"
             class="paper border-[6px] border-double border-encre p-4 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:rotate-0"
@@ -46,13 +51,16 @@ defineProps({
               <button
               type="button"
               class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest"
-              :class="creature.id <= 2 ? 'bg-sang text-papier' : 'text-sang hover:bg-sang hover:text-papier'"
+              :class="isFavorite ? 'bg-sang text-papier' : 'text-sang hover:bg-sang hover:text-papier'"
+              :aria-label="`${isFavorite ? 'Retirer' : 'Ajouter'} ${creature.name} ${isFavorite ? 'des' : 'aux'} favoris`"
+              @click="bestiary.toggleFavorite(creature.id)"
             >
-              {{ creature.id <= 2 ? '♥ En favori' : '♡ Ajouter aux favoris' }}
+              {{ isFavorite ? '♥ En favori' : '♡ Ajouter aux favoris' }}
             </button>
               <button
                 type="button"
                 :aria-label="`Bannir ${creature.name}`"
+                @click="bestiary.remove(creature.id)"
                 class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
               >
                 ✕ Bannir

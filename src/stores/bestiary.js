@@ -65,11 +65,28 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   const creatures = ref(initialCreatures.map((creature) => ({ ...creature })))
   const favoriteIds = ref([])
 
+  function toggleFavorite(id) {
+    // Seule une créature encore présente peut devenir favorite.
+    if (!creatures.value.some((creature) => creature.id === id)) return
+
+    if (favoriteIds.value.includes(id)) {
+      favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
+    } else {
+      favoriteIds.value.push(id)
+    }
+  }
+
+  function remove(id) {
+    // Bannir retire aussi la référence éventuelle dans les favoris.
+    creatures.value = creatures.value.filter((creature) => creature.id !== id)
+    favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
+  }
+
   // Les refs retournées constituent l’état partagé, visible dans Vue DevTools.
-  return { creatures, favoriteIds }
+  return { creatures, favoriteIds, toggleFavorite, remove }
 })
 
 // Étapes suivantes :
 // Calculs : favorites, favoritesCount, totalHp, totalAttack, averageAttack.
-// Actions : toggleFavorite(id), remove(id), add(creature).
+// Action : add(creature).
 // Persistance : sauvegarder et restaurer les données avec localStorage.
