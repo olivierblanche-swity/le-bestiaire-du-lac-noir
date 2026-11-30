@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Le Bestiaire du Lac Noir</title>
+    <!-- Template statique fourni : aucune logique, aucune donnée dynamique.
+         À toi de le transformer en application Vue. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              title: ["Creepster", "cursive"],
+              display: ['"Bebas Neue"', "sans-serif"],
+              type: ['"Special Elite"', "monospace"],
+            },
+            colors: {
+              abysse: "#050b0a",
+              lac: "#0d1f1c",
+              marais: "#1f4a42",
+              algue: "#6f9a5f",
+              papier: "#e8dcb8",
+              encre: "#2a1c10",
+              sang: "#a31d1d",
+              ocre: "#d9a441",
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Creepster&family=Special+Elite&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: radial-gradient(
+          ellipse at 50% -10%,
+          #1f4a42 0%,
+          #0d1f1c 45%,
+          #050b0a 100%
+        );
+        background-attachment: fixed;
+      }
+      /* Grain de pellicule */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        pointer-events: none;
+        opacity: 0.22;
+        mix-blend-mode: screen;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+      }
+      /* Vignettage de l'écran de cinéma */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 51;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 55%,
+          rgba(0, 0, 0, 0.65) 100%
+        );
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes flicker {
+          0%,
+          100% {
+            opacity: 0.22;
+          }
+          50% {
+            opacity: 0.3;
+          }
+        }
+        body::before {
+          animation: flicker 5s ease-in-out infinite;
+        }
+      }
+      /* Papier jauni */
+      .paper {
+        background-color: #e8dcb8;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .5 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+      }
+      /* Bords de pellicule */
+      .film {
+        background-color: #14120f;
+        background-image: radial-gradient(
+          circle,
+          rgba(232, 220, 184, 0.75) 4px,
+          transparent 5px
+        );
+        background-size: 20px 24px;
+        background-position: center;
+      }
+      .poster-title {
+        text-shadow: 3px 3px 0 #a31d1d;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen font-type text-lg text-papier">
+    <!-- ===== En-tête (présent sur tous les écrans) ===== -->
+    <header class="border-b-4 border-double border-papier/50 bg-abysse/70">
+      <div
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5"
+      >
+        <a href="#" class="block">
+          <span class="block font-display text-sm tracking-[0.4em] text-algue"
+            >UNE SÉANCE DE MINUIT</span
+          >
+          <span
+            class="poster-title block font-title text-4xl text-ocre sm:text-5xl"
+            >Le Bestiaire du Lac Noir</span
+          >
+        </a>
+        <nav class="flex gap-3 font-display text-xl tracking-widest">
+          <a
+            href="#bestiaire"
+            class="border-2 border-ocre bg-ocre px-4 py-1 text-encre"
+            >Bestiaire</a
+          >
+          <a
+            href="#invocation"
+            class="border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre"
+            >Invoquer</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-10">
+      <!-- ===== Écran 1 : le bestiaire ===== -->
+      <section id="bestiaire" class="grid gap-10 lg:grid-cols-3">
+        <div class="lg:col-span-2">
+          <div class="mb-8 flex items-end justify-between">
+            <h1 class="poster-title font-title text-4xl text-ocre">Bestiaire</h1>
+            <p class="font-display text-xl tracking-widest text-algue">
+              6 créatures à l'affiche
+            </p>
+          </div>
+
+          <div class="grid gap-8 sm:grid-cols-2">
+          <!-- Carte 1 -->
+          <article
+            class="paper -rotate-1 border-[6px] border-double border-encre p-4 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:rotate-0"
+          >
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-display text-sm tracking-widest text-encre/60">
+                  N° 01
+                </p>
+                <h3 class="font-display text-3xl leading-none text-sang">
+                  La Chose des roseaux
+                </h3>
+              </div>
+              <span
+                class="rotate-6 border-2 border-sang px-2 py-0.5 font-display text-base uppercase tracking-widest text-sang"
+                >Marais</span
+              >
+            </header>
+            <p class="my-3 border-y border-encre/30 py-2 text-base italic">
+              « Ça bruisse dans les roseaux. Et ce n'est pas le vent. »
+            </p>
+            <dl class="grid grid-cols-3 gap-2 text-center">
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♥ PV</dt>
+                <dd class="font-display text-3xl leading-none">40</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♠ Attaque</dt>
+                <dd class="font-display text-3xl leading-none">12</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
+                <dd class="font-display text-3xl leading-none">6</dd>
+              </div>
+            </dl>
+            <div class="mt-4 flex gap-2">
+              <button
+              type="button"
+              class="flex-1 border-2 border-sang bg-sang px-2 py-2 font-display text-lg tracking-widest text-papier"
+            >
+              ♥ En favori
+            </button>
+              <button
+                type="button"
+                aria-label="Bannir La Chose des roseaux"
+                class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
+              >
+                ✕ Bannir
+              </button>
+            </div>
+          </article>
+          <!-- Carte 2 -->
+          <article
+            class="paper rotate-1 border-[6px] border-double border-encre p-4 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:rotate-0"
+          >
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-display text-sm tracking-widest text-encre/60">
+                  N° 02
+                </p>
+                <h3 class="font-display text-3xl leading-none text-sang">
+                  Le Veilleur du phare
+                </h3>
+              </div>
+              <span
+                class="rotate-6 border-2 border-sang px-2 py-0.5 font-display text-base uppercase tracking-widest text-sang"
+                >Spectre</span
+              >
+            </header>
+            <p class="my-3 border-y border-encre/30 py-2 text-base italic">
+              « Son faisceau balaie le lac. Il cherche quelqu'un. »
+            </p>
+            <dl class="grid grid-cols-3 gap-2 text-center">
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♥ PV</dt>
+                <dd class="font-display text-3xl leading-none">55</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♠ Attaque</dt>
+                <dd class="font-display text-3xl leading-none">18</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
+                <dd class="font-display text-3xl leading-none">4</dd>
+              </div>
+            </dl>
+            <div class="mt-4 flex gap-2">
+              <button
+              type="button"
+              class="flex-1 border-2 border-sang bg-sang px-2 py-2 font-display text-lg tracking-widest text-papier"
+            >
+              ♥ En favori
+            </button>
+              <button
+                type="button"
+                aria-label="Bannir Le Veilleur du phare"
+                class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
+              >
+                ✕ Bannir
+              </button>
+            </div>
+          </article>
+          <!-- Carte 3 -->
+          <article
+            class="paper -rotate-1 border-[6px] border-double border-encre p-4 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:rotate-0"
+          >
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-display text-sm tracking-widest text-encre/60">
+                  N° 03
+                </p>
+                <h3 class="font-display text-3xl leading-none text-sang">
+                  L'Écailleux du lac noir
+                </h3>
+              </div>
+              <span
+                class="rotate-6 border-2 border-sang px-2 py-0.5 font-display text-base uppercase tracking-widest text-sang"
+                >Lac</span
+              >
+            </header>
+            <p class="my-3 border-y border-encre/30 py-2 text-base italic">
+              « Venue des profondeurs, elle n'a jamais pardonné aux baigneurs. »
+            </p>
+            <dl class="grid grid-cols-3 gap-2 text-center">
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♥ PV</dt>
+                <dd class="font-display text-3xl leading-none">80</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♠ Attaque</dt>
+                <dd class="font-display text-3xl leading-none">25</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
+                <dd class="font-display text-3xl leading-none">15</dd>
+              </div>
+            </dl>
+            <div class="mt-4 flex gap-2">
+              <button
+              type="button"
+              class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest text-sang hover:bg-sang hover:text-papier"
+            >
+              ♡ Ajouter aux favoris
+            </button>
+              <button
+                type="button"
+                aria-label="Bannir L'Écailleux du lac noir"
+                class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
+              >
+                ✕ Bannir
+              </button>
+            </div>
+          </article>
+          <!-- Carte 4 -->
+          <article
+            class="paper rotate-1 border-[6px] border-double border-encre p-4 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:rotate-0"
+          >
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-display text-sm tracking-widest text-encre/60">
+                  N° 04
+                </p>
+                <h3 class="font-display text-3xl leading-none text-sang">
+                  La Momie du grenier
+                </h3>
+              </div>
+              <span
+                class="rotate-6 border-2 border-sang px-2 py-0.5 font-display text-base uppercase tracking-widest text-sang"
+                >Spectre</span
+              >
+            </header>
+            <p class="my-3 border-y border-encre/30 py-2 text-base italic">
+              « Enroulée de bandelettes, elle attend dans la poussière. »
+            </p>
+            <dl class="grid grid-cols-3 gap-2 text-center">
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♥ PV</dt>
+                <dd class="font-display text-3xl leading-none">35</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♠ Attaque</dt>
+                <dd class="font-display text-3xl leading-none">15</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
+                <dd class="font-display text-3xl leading-none">20</dd>
+              </div>
+            </dl>
+            <div class="mt-4 flex gap-2">
+              <button
+              type="button"
+              class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest text-sang hover:bg-sang hover:text-papier"
+            >
+              ♡ Ajouter aux favoris
+            </button>
+              <button
+                type="button"
+                aria-label="Bannir La Momie du grenier"
+                class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
+              >
+                ✕ Bannir
+              </button>
+            </div>
+          </article>
+          <!-- Carte 5 -->
+          <article
+            class="paper -rotate-1 border-[6px] border-double border-encre p-4 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:rotate-0"
+          >
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-display text-sm tracking-widest text-encre/60">
+                  N° 05
+                </p>
+                <h3 class="font-display text-3xl leading-none text-sang">
+                  Le Loup-garou du brouillard
+                </h3>
+              </div>
+              <span
+                class="rotate-6 border-2 border-sang px-2 py-0.5 font-display text-base uppercase tracking-widest text-sang"
+                >Bête</span
+              >
+            </header>
+            <p class="my-3 border-y border-encre/30 py-2 text-base italic">
+              « On l'entend hurler quand la brume monte du marais. »
+            </p>
+            <dl class="grid grid-cols-3 gap-2 text-center">
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♥ PV</dt>
+                <dd class="font-display text-3xl leading-none">120</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♠ Attaque</dt>
+                <dd class="font-display text-3xl leading-none">22</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
+                <dd class="font-display text-3xl leading-none">18</dd>
+              </div>
+            </dl>
+            <div class="mt-4 flex gap-2">
+              <button
+              type="button"
+              class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest text-sang hover:bg-sang hover:text-papier"
+            >
+              ♡ Ajouter aux favoris
+            </button>
+              <button
+                type="button"
+                aria-label="Bannir Le Loup-garou du brouillard"
+                class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
+              >
+                ✕ Bannir
+              </button>
+            </div>
+          </article>
+          <!-- Carte 6 -->
+          <article
+            class="paper rotate-1 border-[6px] border-double border-encre p-4 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)] transition hover:-translate-y-1 hover:rotate-0"
+          >
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-display text-sm tracking-widest text-encre/60">
+                  N° 06
+                </p>
+                <h3 class="font-display text-3xl leading-none text-sang">
+                  Le Savant maudit
+                </h3>
+              </div>
+              <span
+                class="rotate-6 border-2 border-sang px-2 py-0.5 font-display text-base uppercase tracking-widest text-sang"
+                >Savant</span
+              >
+            </header>
+            <p class="my-3 border-y border-encre/30 py-2 text-base italic">
+              « Il voulait réveiller les morts. Il a réveillé pire. »
+            </p>
+            <dl class="grid grid-cols-3 gap-2 text-center">
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♥ PV</dt>
+                <dd class="font-display text-3xl leading-none">70</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♠ Attaque</dt>
+                <dd class="font-display text-3xl leading-none">30</dd>
+              </div>
+              <div class="border-2 border-encre p-1">
+                <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
+                <dd class="font-display text-3xl leading-none">10</dd>
+              </div>
+            </dl>
+            <div class="mt-4 flex gap-2">
+              <button
+              type="button"
+              class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest text-sang hover:bg-sang hover:text-papier"
+            >
+              ♡ Ajouter aux favoris
+            </button>
+              <button
+                type="button"
+                aria-label="Bannir Le Savant maudit"
+                class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
+              >
+                ✕ Bannir
+              </button>
+            </div>
+          </article>
+          </div>
+        </div>
+
+        <!-- Résumé des favoris -->
+        <aside
+          class="relative h-fit border-y-4 border-abysse bg-abysse/80 px-9 py-5 lg:sticky lg:top-6"
+        >
+          <div class="film absolute inset-y-0 left-0 w-6" aria-hidden="true"></div>
+          <div class="film absolute inset-y-0 right-0 w-6" aria-hidden="true"></div>
+
+          <p class="font-display text-sm tracking-[0.4em] text-algue">
+            SÉANCE DE MINUIT
+          </p>
+          <h2 class="font-title text-3xl text-ocre">Mes favoris</h2>
+          <hr class="my-4 border-papier/20" />
+
+          <ul class="space-y-3">
+            <li class="flex items-center justify-between gap-2">
+              <div>
+                <p class="font-display text-xl leading-5 text-ocre">La Chose des roseaux</p>
+                <p class="text-base text-papier/70">♥ 40 · ♠ 12</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Retirer La Chose des roseaux des favoris"
+                class="border border-papier/40 px-2 text-papier/70 hover:border-sang hover:text-sang"
+              >
+                ✕
+              </button>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <div>
+                <p class="font-display text-xl leading-5 text-ocre">Le Veilleur du phare</p>
+                <p class="text-base text-papier/70">♥ 55 · ♠ 18</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Retirer Le Veilleur du phare des favoris"
+                class="border border-papier/40 px-2 text-papier/70 hover:border-sang hover:text-sang"
+              >
+                ✕
+              </button>
+            </li>
+          </ul>
+
+          <p class="hidden text-papier/70">
+            Aucun favori pour l'instant. Qui oses-tu inviter à la séance ?
+          </p>
+
+          <dl class="mt-6 space-y-2 border-t-2 border-papier/20 pt-4">
+            <div class="flex justify-between font-display text-xl tracking-widest">
+              <dt>FAVORIS</dt>
+              <dd class="text-ocre">2</dd>
+            </div>
+            <div class="flex justify-between font-display text-xl tracking-widest">
+              <dt>PV TOTAUX</dt>
+              <dd class="text-ocre">95</dd>
+            </div>
+            <div class="flex justify-between font-display text-xl tracking-widest">
+              <dt>ATTAQUE TOTALE</dt>
+              <dd class="text-ocre">30</dd>
+            </div>
+            <div class="flex justify-between font-display text-xl tracking-widest">
+              <dt>ATTAQUE MOYENNE</dt>
+              <dd class="text-ocre">15.0</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <!-- ===== Écran 2 : le formulaire d'invocation ===== -->
+      <section id="invocation" class="mx-auto mt-20 max-w-xl">
+        <h1 class="poster-title mb-8 font-title text-4xl text-ocre">
+          Invoquer une créature
+        </h1>
+
+        <form
+          class="paper relative space-y-6 border-[6px] border-double border-encre p-7 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)]"
+        >
+          <span
+            class="absolute -top-5 right-4 rotate-6 border-4 border-sang bg-papier px-3 py-1 font-display text-xl tracking-widest text-sang"
+            >DOSSIER CONFIDENTIEL</span
+          >
+
+          <div>
+            <label for="nom" class="block font-display text-xl tracking-widest"
+              >Nom</label
+            >
+            <input
+              id="nom"
+              type="text"
+              placeholder="Ex. : L'Ombre du ponton"
+              class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
+            />
+            <p class="mt-1 text-base text-sang">⚠ Le nom est obligatoire.</p>
+          </div>
+
+          <div>
+            <label for="type" class="block font-display text-xl tracking-widest"
+              >Type</label
+            >
+            <select
+              id="type"
+              class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
+            >
+              <option>Lac</option>
+              <option>Marais</option>
+              <option>Spectre</option>
+              <option>Bête</option>
+              <option>Savant</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <label for="pv" class="block font-display text-xl tracking-widest"
+                >♥ PV</label
+              >
+              <input
+                id="pv"
+                type="number"
+                class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="atk" class="block font-display text-xl tracking-widest"
+                >♠ Attaque</label
+              >
+              <input
+                id="atk"
+                type="number"
+                class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="def" class="block font-display text-xl tracking-widest"
+                >♦ Défense</label
+              >
+              <input
+                id="def"
+                type="number"
+                class="w-full border-0 border-b-2 border-encre bg-transparent px-1 py-2 focus:border-sang focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              for="legende"
+              class="block font-display text-xl tracking-widest"
+              >Légende (facultatif)</label
+            >
+            <textarea
+              id="legende"
+              rows="3"
+              placeholder="Une phrase qui fait frissonner…"
+              class="w-full border-2 border-encre/40 bg-transparent px-2 py-2 placeholder:text-encre/40 focus:border-sang focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-5">
+            <button
+              type="submit"
+              class="border-2 border-sang bg-sang px-5 py-2 font-display text-2xl tracking-widest text-papier hover:brightness-110"
+            >
+              ☠ Invoquer
+            </button>
+            <a href="#bestiaire" class="text-encre/70 hover:text-sang"
+              >← Retour au bestiaire</a
+            >
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- ===== Pied de page ===== -->
+    <footer class="mt-20 border-t-4 border-double border-papier/50 bg-abysse/70 py-8 text-center">
+      <p class="font-title text-3xl text-ocre">— Fin ? —</p>
+      <p class="mt-2 font-display text-lg tracking-widest text-papier/60">
+        EAFC Charlemagne · Défi Framework côté client
+      </p>
+    </footer>
+  </body>
+</html>
