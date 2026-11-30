@@ -10,6 +10,12 @@ const router = createRouter({
       // import() charge la vue à la demande et crée un fichier séparé au build.
       component: () => import('../views/BestiaryView.vue'),
     },
+    {
+      path: '/invoquer',
+      name: 'invocation',
+      // Le formulaire est téléchargé seulement à la première visite de sa route.
+      component: () => import('../views/InvocationView.vue'),
+    },
   ],
 })
 
