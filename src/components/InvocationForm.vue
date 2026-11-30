@@ -95,7 +95,7 @@ import { RouterLink } from 'vue-router'
             >
               ☠ Invoquer
             </button>
-            <RouterLink to="/" class="text-encre/70 hover:text-sang"
+            <RouterLink :to="{ name: 'bestiary' }" class="text-encre/70 hover:text-sang"
               >← Retour au bestiaire</RouterLink
             >
           </div>

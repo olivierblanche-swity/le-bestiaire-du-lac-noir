@@ -11,8 +11,8 @@ import { RouterLink } from 'vue-router'
       </div>
       <!-- RouterLink change la vue sans recharger le document ni perdre le store. -->
       <nav aria-label="Navigation principale" class="flex flex-wrap gap-3 font-display text-xl tracking-widest">
-        <RouterLink to="/" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Bestiaire</RouterLink>
-        <RouterLink to="/invoquer" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Invoquer</RouterLink>
+        <RouterLink :to="{ name: 'bestiary' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Bestiaire</RouterLink>
+        <RouterLink :to="{ name: 'invocation' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Invoquer</RouterLink>
       </nav>
     </div>
   </header>
