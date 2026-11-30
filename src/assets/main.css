@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Feuille globale importée dans main.js : thème Tailwind, base, décors réutilisables.
+   Les styles propres à la navigation restent dans Header.vue (style scoped). */
 
 /* Les couleurs et polices du template deviennent des classes Tailwind :
    text-ocre, bg-abysse, font-title, etc. */
@@ -17,6 +19,7 @@
 }
 
 @layer base {
+  /* Fond et typographie hérités par les deux vues. */
   body {
     min-height: 100vh;
     font-family: var(--font-type);
@@ -28,6 +31,7 @@
     background-attachment: fixed;
   }
 
+  /* Le main prend l’espace libre entre l’en-tête et le pied de page. */
   #app {
     display: flex;
     flex-direction: column;
@@ -57,6 +61,7 @@
     pointer-events: none;
   }
 
+  /* Grain de pellicule en SVG embarqué, sans image distante à télécharger. */
   body::before {
     z-index: 50;
     opacity: 0.22;
@@ -64,6 +69,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
   }
 
+  /* Vignettage sombre indépendant du contenu de la vue. */
   body::after {
     z-index: 51;
     background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 65%) 100%);

@@ -1,5 +1,6 @@
 <script setup>
 import CreaturesList from '../components/CreaturesList.vue'
+// Route bestiary : assembler les deux zones, sans gérer les données ou les actions.
 import FavoritesAside from '../components/FavoritesAside.vue'
 </script>
 

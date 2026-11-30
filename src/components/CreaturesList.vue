@@ -1,5 +1,6 @@
 <script setup>
 import CreatureCard from './CreatureCard.vue'
+// Lire la collection partagée et confier l’affichage d’une créature à CreatureCard.
 import { useBestiaryStore } from '../stores/bestiary'
 
 // Lire via le store conserve le lien réactif, même si la liste est remplacée.
@@ -14,7 +15,7 @@ const bestiary = useBestiaryStore()
         {{ bestiary.creatures.length }} créatures à l'affiche
       </p>
     </div>
-    <!-- Seule la créature est transmise à chaque carte. -->
+    <!-- Une seule prop par carte ; la clé id permet à Vue de suivre les suppressions. -->
     <div class="grid gap-8 sm:grid-cols-2">
       <CreatureCard v-for="creature in bestiary.creatures" :key="creature.id" :creature="creature" />
     </div>

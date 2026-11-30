@@ -1,6 +1,7 @@
 <script setup>
 
 import Header from './components/Header.vue'
+// Coquille commune : Header et Footer restent affichés quand RouterView change de vue.
 import { RouterView } from 'vue-router'
 import Footer from './components/Footer.vue'
 

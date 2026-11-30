@@ -1,5 +1,6 @@
 ﻿<script setup>
 import { useBestiaryStore } from '../stores/bestiary'
+// Affiche sélection et totaux partagés ; leurs calculs se trouvent dans stores/bestiary.js.
 
 // Le panneau lit le store directement, sans données transmises par la vue.
 const bestiary = useBestiaryStore()
@@ -13,6 +14,7 @@ const bestiary = useBestiaryStore()
     <h2 id="favorites-title" class="font-title text-3xl text-ocre">Mes favoris</h2>
     <hr class="my-4 border-papier/20" />
 
+    <!-- Le même geste que sur la carte synchronise les deux affichages. -->
     <ul v-if="bestiary.favoritesCount" class="space-y-3">
       <li v-for="creature in bestiary.favorites" :key="creature.id" class="flex items-center justify-between gap-2">
         <div>
@@ -31,6 +33,7 @@ const bestiary = useBestiaryStore()
       Aucun favori pour l'instant. Qui oses-tu inviter à la séance ?
     </p>
 
+    <!-- Les totaux restent calculés dans le store ; ici, on ne fait que les présenter. -->
     <dl class="mt-6 space-y-2 border-t-2 border-papier/20 pt-4">
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>FAVORIS</dt>

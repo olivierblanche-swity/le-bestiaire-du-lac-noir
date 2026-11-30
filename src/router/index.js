@@ -1,4 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+// Les noms sont utilisés par Header et InvocationForm pour naviguer sans écrire les chemins.
+// Le routeur choisit la vue ; Pinia garde les données quand cette vue change.
 
 const router = createRouter({
   // Le chemin après # reste côté navigateur : aucun réglage serveur nécessaire.

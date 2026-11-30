@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+// Présente la créature reçue de CreaturesList et appelle directement les gestes Pinia.
 import { useBestiaryStore } from '../stores/bestiary'
 
 // La carte reçoit une créature pour l’afficher, sans modifier ses données.
@@ -47,6 +48,7 @@ const isFavorite = computed(() => bestiary.favoriteIds.includes(props.creature.i
                 <dd class="font-display text-3xl leading-none">{{ creature.defense }}</dd>
               </div>
             </dl>
+            <!-- Gestes par id : aucune prop modifiée ni événement envoyé au parent. -->
             <div class="mt-4 flex gap-2">
               <button
               type="button"

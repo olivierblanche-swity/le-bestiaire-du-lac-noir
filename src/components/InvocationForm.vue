@@ -1,5 +1,6 @@
 <script setup>
 import { nextTick, reactive, ref } from 'vue'
+// Saisie locale -> règles communes -> action add du store -> route nommée bestiary.
 import { RouterLink, useRouter } from 'vue-router'
 import { useBestiaryStore } from '../stores/bestiary'
 import { creatureTypes, validateCreature } from '../utils/creatureValidation'
@@ -7,8 +8,11 @@ import { creatureTypes, validateCreature } from '../utils/creatureValidation'
 const router = useRouter()
 const bestiary = useBestiaryStore()
 const formElement = ref(null)
+// Bloquer les doubles envois pendant le changement de route.
 const submitting = ref(false)
+// Les nombres commencent vides : zéro reste une vraie saisie pour attaque/défense.
 const creature = reactive({ name: '', type: 'Lac', hp: '', attack: '', defense: '', legend: '' })
+// Objet { champ: message } ; aucune erreur au chargement du formulaire.
 const errors = ref({})
 
 // Pendant la saisie, on retire seulement une erreur déjà affichée et corrigée.
@@ -20,21 +24,25 @@ async function submit() {
   if (submitting.value) return
   errors.value = validateCreature(creature)
   if (Object.keys(errors.value).length) {
+    // Attendre le rendu des attributs aria-invalid avant de chercher le premier champ.
     await nextTick()
     formElement.value.querySelector('[aria-invalid="true"]')?.focus()
     return
   }
   submitting.value = true
   try {
+    // Le store vérifie aussi les données et génère l’id ; null signifie ajout refusé.
     if (bestiary.add(creature) !== null) await router.push({ name: 'bestiary' })
   } finally {
+    // Libérer le bouton même si la navigation échoue.
     submitting.value = false
   }
 }
 </script>
 
 <template>
-  <!-- Validation personnalisée pour afficher les messages près des champs. -->
+  <!-- novalidate évite les bulles natives ; submit.prevent évite le rechargement.
+       validateCreature applique les règles communes ; aria-describedby relie les erreurs aux champs. -->
 <form ref="formElement" novalidate @submit.prevent="submit"
           class="paper relative space-y-6 border-[6px] border-double border-encre p-7 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)]"
         >
@@ -78,6 +86,7 @@ async function submit() {
             <p v-if="errors.type" id="type-error" class="mt-1 text-base text-sang">{{ errors.type }}</p>
           </div>
 
+          <!-- .number convertit la saisie ; un champ vidé reste '' et doit être refusé. -->
           <div class="grid grid-cols-3 gap-4">
             <div>
               <label for="pv" class="block font-display text-xl tracking-widest"

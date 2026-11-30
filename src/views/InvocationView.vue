@@ -1,5 +1,6 @@
 <script setup>
 import InvocationForm from '../components/InvocationForm.vue'
+// Route invocation : le composant InvocationForm porte la saisie, la validation et l’envoi.
 </script>
 
 <template>

@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+// Navigation commune aux deux écrans ; noms de routes définis dans router/index.js.
 </script>
 
 <template>
