@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 // Présente la créature reçue de CreaturesList et appelle directement les gestes Pinia.
-import { useBestiaryStore } from '../stores/bestiary'
+import { useBestiaryStore } from './UseBestiary.vue'
 
 // La carte reçoit une créature pour l’afficher, sans modifier ses données.
 const props = defineProps({

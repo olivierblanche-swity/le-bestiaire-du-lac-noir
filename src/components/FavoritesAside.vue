@@ -1,6 +1,6 @@
 ﻿<script setup>
-import { useBestiaryStore } from '../stores/bestiary'
-// Affiche sélection et totaux partagés ; leurs calculs se trouvent dans stores/bestiary.js.
+import { useBestiaryStore } from './UseBestiary.vue'
+// Affiche sélection et totaux partagés ; leurs calculs se trouvent dans components/UseBestiary.vue.
 
 // Le panneau lit le store directement, sans données transmises par la vue.
 const bestiary = useBestiaryStore()

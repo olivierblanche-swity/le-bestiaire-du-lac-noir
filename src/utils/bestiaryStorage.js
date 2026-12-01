@@ -19,13 +19,13 @@ export function loadBestiary() {
     const saved = JSON.parse(raw)
     // Une ancienne structure ou une sauvegarde abîmée repart des données initiales.
     if (!saved || saved.version !== STORAGE_VERSION ||
-        !Array.isArray(saved.creatures) || !Array.isArray(saved.favoriteIds)) return null
+        !Array.isArray(saved.creatures) || !Array.isArray(saved.favoriteIds)) return { creatures: [], favoriteIds: [] }
 
     // Un JSON lisible n’est pas forcément valide : vérifier les créatures et les ids uniques.
     const ids = new Set()
     for (const creature of saved.creatures) {
       if (!creature || typeof creature !== 'object' || !validId(creature.id) ||
-          ids.has(creature.id) || Object.keys(validateCreature(creature)).length) return null
+          ids.has(creature.id) || Object.keys(validateCreature(creature)).length) return { creatures: [], favoriteIds: [] }
       ids.add(creature.id)
     }
     return {
@@ -37,7 +37,7 @@ export function loadBestiary() {
     }
   } catch {
     // JSON illisible ou stockage interdit : l’application doit rester utilisable.
-    return null
+    return { creatures: [], favoriteIds: [] }
   }
 }
 

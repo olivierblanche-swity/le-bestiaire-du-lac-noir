@@ -1,9 +1,9 @@
 import { createApp } from 'vue'
 // Point d’entrée : Pinia et restauration du bestiaire précèdent le chargement des vues.
-// Parcours des données : composants -> stores/bestiary.js -> utils/bestiaryStorage.js.
+// Parcours des données : composants -> components/UseBestiary.vue -> utils/bestiaryStorage.js.
 import { createPinia } from 'pinia'
 import App from './App.vue'
-import { useBestiaryStore } from './stores/bestiary'
+import { useBestiaryStore } from './components/UseBestiary.vue'
 import router from './router'
 import './assets/main.css'
 

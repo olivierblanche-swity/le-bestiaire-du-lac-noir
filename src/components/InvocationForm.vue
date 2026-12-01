@@ -2,7 +2,7 @@
 import { nextTick, reactive, ref } from 'vue'
 // Saisie locale -> règles communes -> action add du store -> route nommée bestiary.
 import { RouterLink, useRouter } from 'vue-router'
-import { useBestiaryStore } from '../stores/bestiary'
+import { useBestiaryStore } from './UseBestiary.vue'
 import { creatureTypes, validateCreature } from '../utils/creatureValidation'
 
 const router = useRouter()

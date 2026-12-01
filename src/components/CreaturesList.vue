@@ -1,7 +1,7 @@
 <script setup>
 import CreatureCard from './CreatureCard.vue'
 // Lire la collection partagée et confier l’affichage d’une créature à CreatureCard.
-import { useBestiaryStore } from '../stores/bestiary'
+import { useBestiaryStore } from './UseBestiary.vue'
 
 // Lire via le store conserve le lien réactif, même si la liste est remplacée.
 const bestiary = useBestiaryStore()
