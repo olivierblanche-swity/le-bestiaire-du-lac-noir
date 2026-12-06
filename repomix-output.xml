@@ -41,7 +41,7 @@ The content is organized as follows:
 
 <directory_structure>
 public/
-  favicon.ico
+  favicon.svg
 src/
   assets/
     main.css
@@ -55,8 +55,6 @@ src/
     UseBestiary.vue
   router/
     index.js
-  stores/
-    bestiary.js
   utils/
     bestiary.js
     bestiaryStorage.js
@@ -77,6 +75,19 @@ vite.config.js
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="public/favicon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#10272c"/>
+  <!-- Une lune claire détache la silhouette du monstre, même à petite taille. -->
+  <circle cx="33" cy="27" r="22" fill="#dfc78d"/>
+  <path fill="#10272c" d="M8 47c5-9 13-11 20-7 3-3 5-7 5-12 0-6-3-8-2-12 1-5 6-7 11-6l6 4-2 5-9-1c-1 3 4 7 5 12 2 7-1 12-4 16l-7 5Z"/>
+  <path fill="#10272c" d="m33 13-2-6 7 4Zm6-2 3-5 2 7Z"/>
+  <circle cx="41" cy="14" r="1.3" fill="#dfc78d"/>
+  <path fill="#10272c" d="M0 44q8-5 16 0t16 0 16 0 16 0v20H0Z"/>
+  <path d="M9 49h14m13 0h9m-25 7h17m11-7h6" fill="none" stroke="#7caaa2" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+</file>
 
 <file path="src/components/UseBestiary.vue">
 <script>
@@ -230,23 +241,6 @@ export const initialCreatures = [
 ]
 </file>
 
-<file path="src/views/NotFoundView.vue">
-<script setup>
-import { RouterLink } from 'vue-router'
-</script>
-
-<template>
-  <main >
-    <h1>404 — Page introuvable</h1>
-    <p class="pb-8">Cette partie du lac reste inexplorée…</p>
-
-    <RouterLink :to="{ name: 'bestiary' }" class="nav-link  border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">
-      Retour au bestiaire
-    </RouterLink>
-  </main>
-</template>
-</file>
-
 <file path="jsconfig.json">
 {
   "compilerOptions": {
@@ -255,67 +249,6 @@ import { RouterLink } from 'vue-router'
     }
   },
   "exclude": ["node_modules", "dist"]
-}
-</file>
-
-<file path="src/utils/bestiaryStorage.js">
-import { validateCreature } from './creatureValidation.js'
-// Adaptateur JSON/localStorage appelé par le store, sans dépendance aux composants.
-// Format : { version, creatures, favoriteIds }, jamais les valeurs calculées.
-
-export const STORAGE_KEY = 'black-lake-bestiary'
-const STORAGE_VERSION = 1
-// Faire évoluer cette version si le format change : les versions inconnues sont rejetées.
-
-function validId(id) {
-  // Nombres pour le registre initial, chaînes UUID pour les invocations.
-  return (Number.isSafeInteger(id) && id > 0) || (typeof id === 'string' && id.length > 0)
-}
-
-// État vérifié en retour, ou null pour laisser le store choisir les données de départ.
-export function loadBestiary() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw === null) return null
-    const saved = JSON.parse(raw)
-    // Une ancienne structure ou une sauvegarde abîmée repart des données initiales.
-    if (!saved || saved.version !== STORAGE_VERSION ||
-        !Array.isArray(saved.creatures) || !Array.isArray(saved.favoriteIds)) return { creatures: [], favoriteIds: [] }
-
-    // Un JSON lisible n’est pas forcément valide : vérifier les créatures et les ids uniques.
-    const ids = new Set()
-    for (const creature of saved.creatures) {
-      if (!creature || typeof creature !== 'object' || !validId(creature.id) ||
-          ids.has(creature.id) || Object.keys(validateCreature(creature)).length) return { creatures: [], favoriteIds: [] }
-      ids.add(creature.id)
-    }
-    return {
-      // Un tableau vide est une sauvegarde valide : toutes les créatures ont été bannies.
-      creatures: saved.creatures.map(({ id, name, type, hp, attack, defense, legend }) =>
-        ({ id, name, type, hp, attack, defense, legend })),
-      // Retirer les références orphelines et les doublons avant de recréer le store.
-      favoriteIds: [...new Set(saved.favoriteIds.filter((id) => ids.has(id)))],
-    }
-  } catch {
-    // JSON illisible ou stockage interdit : l’application doit rester utilisable.
-    return { creatures: [], favoriteIds: [] }
-  }
-}
-
-// false en cas d’échec d’écriture ; l’état Pinia reste disponible en mémoire vive.
-export function saveBestiary(state) {
-  try {
-    // Seules les données sont sauvegardées : les computed seront recalculés.
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      version: STORAGE_VERSION,
-      creatures: state.creatures,
-      favoriteIds: state.favoriteIds,
-    }))
-    return true
-  } catch {
-    // Par exemple, quota atteint : les actions continuent en mémoire vive.
-    return false
-  }
 }
 </file>
 
@@ -351,6 +284,28 @@ export function validateCreature(creature) {
   }
   return errors
 }
+</file>
+
+<file path="src/views/NotFoundView.vue">
+<script setup>
+import { onMounted } from 'vue';
+import { RouterLink } from 'vue-router'
+
+onMounted(() => {
+  document.title = 'Plouf dans le lac - Le Bestiaire du Lac Noir'
+})
+</script>
+
+<template>
+  <main >
+    <h1>404 — Page introuvable</h1>
+    <p class="pb-8">Cette partie du lac reste inexplorée…</p>
+
+    <RouterLink :to="{ name: 'bestiary' }" class="nav-link  border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">
+      Retour au bestiaire
+    </RouterLink>
+  </main>
+</template>
 </file>
 
 <file path="README.md">
@@ -596,20 +551,6 @@ export default defineConfig({
 }
 </file>
 
-<file path="src/views/InvocationView.vue">
-<script setup>
-import InvocationForm from '../components/InvocationForm.vue'
-// Route invocation : le composant InvocationForm porte la saisie, la validation et l’envoi.
-</script>
-
-<template>
-  <section id="invocation" class="mx-auto max-w-xl">
-    <h1 class="poster-title mb-8 font-title text-4xl text-ocre">Invoquer une créature</h1>
-    <InvocationForm />
-  </section>
-</template>
-</file>
-
 <file path=".gitignore">
 # Logs
 logs
@@ -658,12 +599,104 @@ __screenshots__/
 documents
 </file>
 
+<file path="src/components/Footer.vue">
+<template>
+  <!-- Pied de page statique inclus une seule fois dans App.vue pour les deux routes. -->
+   <footer class="mt-20 border-t-4 border-double border-papier/50 bg-abysse/70 py-8 text-center">
+      <p class="font-title text-3xl text-ocre">— Fin ? —</p>
+      <p class="mt-2 font-display text-lg tracking-widest text-papier/60">
+        EAFC Charlemagne · Défi Framework côté client
+      </p>
+    </footer>
+</template>
+</file>
+
+<file path="src/utils/bestiaryStorage.js">
+import { validateCreature } from './creatureValidation.js'
+// Adaptateur JSON/localStorage appelé par le store, sans dépendance aux composants.
+// Format : { version, creatures, favoriteIds }, jamais les valeurs calculées.
+
+export const STORAGE_KEY = 'black-lake-bestiary'
+const STORAGE_VERSION = 1
+// Faire évoluer cette version si le format change : les versions inconnues sont rejetées.
+
+function validId(id) {
+  // Nombres pour le registre initial, chaînes UUID pour les invocations.
+  return (Number.isSafeInteger(id) && id > 0) || (typeof id === 'string' && id.length > 0)
+}
+
+// État vérifié en retour, ou null pour laisser le store choisir les données de départ.
+export function loadBestiary() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw === null) return null
+    const saved = JSON.parse(raw)
+    // Une ancienne structure ou une sauvegarde abîmée repart des données initiales.
+    if (!saved || saved.version !== STORAGE_VERSION ||
+        !Array.isArray(saved.creatures) || !Array.isArray(saved.favoriteIds)) return null
+
+    // Un JSON lisible n’est pas forcément valide : vérifier les créatures et les ids uniques.
+    const ids = new Set()
+    for (const creature of saved.creatures) {
+      if (!creature || typeof creature !== 'object' || !validId(creature.id) ||
+          ids.has(creature.id) || Object.keys(validateCreature(creature)).length) return null
+      ids.add(creature.id)
+    }
+    return {
+      // Un tableau vide est une sauvegarde valide : toutes les créatures ont été bannies.
+      creatures: saved.creatures.map(({ id, name, type, hp, attack, defense, legend }) =>
+        ({ id, name, type, hp, attack, defense, legend })),
+      // Retirer les références orphelines et les doublons avant de recréer le store.
+      favoriteIds: [...new Set(saved.favoriteIds.filter((id) => ids.has(id)))],
+    }
+  } catch {
+    // JSON illisible ou stockage interdit : l’application doit rester utilisable.
+    return null
+  }
+}
+
+// false en cas d’échec d’écriture ; l’état Pinia reste disponible en mémoire vive.
+export function saveBestiary(state) {
+  try {
+    // Seules les données sont sauvegardées : les computed seront recalculés.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: STORAGE_VERSION,
+      creatures: state.creatures,
+      favoriteIds: state.favoriteIds,
+    }))
+    return true
+  } catch {
+    // Par exemple, quota atteint : les actions continuent en mémoire vive.
+    return false
+  }
+}
+</file>
+
+<file path="src/views/InvocationView.vue">
+<script setup>
+import { onMounted } from 'vue';
+import InvocationForm from '../components/InvocationForm.vue'
+// Route invocation : le composant InvocationForm porte la saisie, la validation et l’envoi.
+
+onMounted(() => {
+  document.title = 'Invocation - Le Bestiaire du Lac Noir'
+})
+</script>
+
+<template>
+  <section id="invocation" class="mx-auto max-w-xl">
+    <h1 class="poster-title mb-8 font-title text-4xl text-ocre">Invoquer une créature</h1>
+    <InvocationForm />
+  </section>
+</template>
+</file>
+
 <file path="index.html">
 <!DOCTYPE html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Le Bestiaire du lac Noir</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -675,6 +708,35 @@ documents
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
+</file>
+
+<file path="package.json">
+{
+  "name": "le-bestiaire-du-lac-noir",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pinia": "^4.1.0",
+    "vue": "^3.5.42",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.2.2",
+    "vite-plugin-vue-devtools": "^8.2.1"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}
 </file>
 
 <file path="src/components/CreatureCard.vue">
@@ -838,18 +900,6 @@ const bestiary = useBestiaryStore()
 </template>
 </file>
 
-<file path="src/components/Footer.vue">
-<template>
-  <!-- Pied de page statique inclus une seule fois dans App.vue pour les deux routes. -->
-   <footer class="mt-20 border-t-4 border-double border-papier/50 bg-abysse/70 py-8 text-center">
-      <p class="font-title text-3xl text-ocre">— Fin ? —</p>
-      <p class="mt-2 font-display text-lg tracking-widest text-papier/60">
-        EAFC Charlemagne · Défi Framework côté client
-      </p>
-    </footer>
-</template>
-</file>
-
 <file path="src/router/index.js">
 import { createRouter, createWebHashHistory } from "vue-router";
 // Les noms sont utilisés par Header et InvocationForm pour naviguer sans écrire les chemins.
@@ -884,9 +934,14 @@ export default router;
 
 <file path="src/views/BestiaryView.vue">
 <script setup>
+import { onMounted } from 'vue';
 import CreaturesList from '../components/CreaturesList.vue'
 // Route bestiary : assembler les deux zones, sans gérer les données ou les actions.
 import FavoritesAside from '../components/FavoritesAside.vue'
+
+onMounted(() => {
+  document.title = 'Le Bestiaire - Le Bestiaire du Lac Noir'
+})
 </script>
 
 <template>
@@ -898,33 +953,62 @@ import FavoritesAside from '../components/FavoritesAside.vue'
 </template>
 </file>
 
-<file path="package.json">
-{
-  "name": "le-bestiaire-du-lac-noir",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "pinia": "^4.1.0",
-    "vue": "^3.5.42",
-    "vue-router": "^4.6.5"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-vue": "^6.0.8",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.2.2",
-    "vite-plugin-vue-devtools": "^8.2.1"
-  },
-  "engines": {
-    "node": "^22.18.0 || >=24.12.0"
-  }
+<file path="src/App.vue">
+<script setup>
+
+import HeaderComponents from './components/Header.vue'
+// Coquille commune : Header et Footer restent affichés quand RouterView change de vue.
+import { RouterView } from 'vue-router'
+import FooterComponents from './components/Footer.vue'
+
+</script>
+
+<template>
+
+<header-components />
+<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+  <!-- La vue correspondant à l'adresse actuelle est affichée ici. -->
+  <RouterView />
+</main>
+<footer-components />
+
+</template>
+
+<style scoped></style>
+</file>
+
+<file path="src/components/Header.vue">
+<script setup>
+import { RouterLink } from 'vue-router'
+// Navigation commune aux deux écrans ; noms de routes définis dans router/index.js.
+</script>
+
+<template>
+  <header class="border-b-4 border-double border-papier/50 bg-abysse/70">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5">
+      <div>
+      <p class="font-display text-sm tracking-[0.4em] text-algue">UNE SÉANCE DE MINUIT</p>
+      <p class="poster-title font-title text-4xl text-ocre sm:text-5xl">Le Bestiaire du Lac Noir</p>
+      </div>
+      <!-- RouterLink change la vue sans recharger le document ni perdre le store. -->
+      <nav aria-label="Navigation principale" class="flex flex-wrap gap-3 font-display text-xl tracking-widest">
+        <RouterLink :to="{ name: 'bestiary' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Bestiaire</RouterLink>
+        <RouterLink :to="{ name: 'invocation' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Invoquer</RouterLink>
+      </nav>
+    </div>
+  </header>
+</template>
+
+<style scoped>
+/* RouterLink indique automatiquement la route courante avec aria-current. */
+.nav-link[aria-current='page'] {
+  border-color: var(--color-ocre);
+  background-color: var(--color-ocre);
+  color: var(--color-encre);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
+</style>
 </file>
 
 <file path="src/components/InvocationForm.vue">
@@ -1100,30 +1184,6 @@ async function submit() {
 </template>
 </file>
 
-<file path="src/App.vue">
-<script setup>
-
-import Header from './components/Header.vue'
-// Coquille commune : Header et Footer restent affichés quand RouterView change de vue.
-import { RouterView } from 'vue-router'
-import Footer from './components/Footer.vue'
-
-</script>
-
-<template>
-
-<Header />
-<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
-  <!-- La vue correspondant à l'adresse actuelle est affichée ici. -->
-  <RouterView />
-</main>
-<Footer />
-
-</template>
-
-<style scoped></style>
-</file>
-
 <file path="src/main.js">
 import { createApp } from 'vue'
 // Point d’entrée : Pinia et restauration du bestiaire précèdent le chargement des vues.
@@ -1144,186 +1204,6 @@ useBestiaryStore(pinia)
 
 app.use(router)
 app.mount('#app')
-</file>
-
-<file path="src/components/Header.vue">
-<script setup>
-import { RouterLink } from 'vue-router'
-// Navigation commune aux deux écrans ; noms de routes définis dans router/index.js.
-</script>
-
-<template>
-  <header class="border-b-4 border-double border-papier/50 bg-abysse/70">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5">
-      <div>
-      <p class="font-display text-sm tracking-[0.4em] text-algue">UNE SÉANCE DE MINUIT</p>
-      <p class="poster-title font-title text-4xl text-ocre sm:text-5xl">Le Bestiaire du Lac Noir</p>
-      </div>
-      <!-- RouterLink change la vue sans recharger le document ni perdre le store. -->
-      <nav aria-label="Navigation principale" class="flex flex-wrap gap-3 font-display text-xl tracking-widest">
-        <RouterLink :to="{ name: 'bestiary' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Bestiaire</RouterLink>
-        <RouterLink :to="{ name: 'invocation' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Invoquer</RouterLink>
-      </nav>
-    </div>
-  </header>
-</template>
-
-<style scoped>
-/* RouterLink indique automatiquement la route courante avec aria-current. */
-.nav-link[aria-current='page'] {
-  border-color: var(--color-ocre);
-  background-color: var(--color-ocre);
-  color: var(--color-encre);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-</style>
-</file>
-
-<file path="src/stores/bestiary.js">
-import { computed, ref, watch } from 'vue'
-import { defineStore } from 'pinia'
-// Mémoire commune : état, valeurs calculées et actions utilisées par les composants.
-// main.js la crée avant les vues ; bestiaryStorage.js gère le format de sauvegarde.
-import { validateCreature } from '../utils/creatureValidation.js'
-import { loadBestiary, saveBestiary } from '../utils/bestiaryStorage.js'
-
-// Données de départ : à utiliser uniquement en l'absence de sauvegarde.
-// Une restauration localStorage ne doit pas réintroduire les monstres bannis.
-export const initialCreatures = [
-  {
-    id: 1,
-    name: 'La Chose des roseaux',
-    type: 'Marais',
-    hp: 40,
-    attack: 12,
-    defense: 6,
-    legend: "Ça bruisse dans les roseaux. Et ce n'est pas le vent.",
-  },
-  {
-    id: 2,
-    name: 'Le Veilleur du phare',
-    type: 'Spectre',
-    hp: 55,
-    attack: 18,
-    defense: 4,
-    legend: "Son faisceau balaie le lac. Il cherche quelqu'un.",
-  },
-  {
-    id: 3,
-    name: "L'Écailleux du lac noir",
-    type: 'Lac',
-    hp: 80,
-    attack: 25,
-    defense: 15,
-    legend: "Venue des profondeurs, elle n'a jamais pardonné aux baigneurs.",
-  },
-  {
-    id: 4,
-    name: 'La Momie du grenier',
-    type: 'Spectre',
-    hp: 35,
-    attack: 15,
-    defense: 20,
-    legend: 'Enroulée de bandelettes, elle attend dans la poussière.',
-  },
-  {
-    id: 5,
-    name: 'Le Loup-garou du brouillard',
-    type: 'Bête',
-    hp: 120,
-    attack: 22,
-    defense: 18,
-    legend: "On l'entend hurler quand la brume monte du marais.",
-  },
-  {
-    id: 6,
-    name: 'Le Savant maudit',
-    type: 'Savant',
-    hp: 70,
-    attack: 30,
-    defense: 10,
-    legend: 'Il voulait réveiller les morts. Il a réveillé pire.',
-  },
-]
-
-// Setup store : ref = état, computed = valeurs déduites, fonctions = actions.
-export const useBestiaryStore = defineStore('bestiary', () => {
-  // Restaurer avant d’afficher une vue, même en arrivant directement sur /invoquer.
-  const saved = loadBestiary()
-  const creatures = ref(saved ? saved.creatures : initialCreatures.map((creature) => ({ ...creature })))
-  // Les ids évitent de dupliquer les noms/statistiques des créatures favorites.
-  const favoriteIds = ref(saved ? saved.favoriteIds : [])
-
-  // Point de sauvegarde commun : aucun appel localStorage nécessaire dans les actions.
-  watch(
-    () => ({ creatures: creatures.value, favoriteIds: favoriteIds.value }),
-    (state) => saveBestiary(state),
-    // deep suit aussi les ajouts dans les tableaux ; immediate initialise la sauvegarde.
-    // flush post regroupe les mutations synchrones (bannissement + retrait du favori).
-    { deep: true, immediate: true, flush: 'post' },
-  )
-
-  // Ces valeurs se recalculent depuis l’état : aucun compteur à synchroniser.
-  const favorites = computed(() =>
-    creatures.value.filter((creature) => favoriteIds.value.includes(creature.id)),
-  )
-  const favoritesCount = computed(() => favorites.value.length)
-  const totalHp = computed(() => favorites.value.reduce((sum, creature) => sum + creature.hp, 0))
-  const totalAttack = computed(() =>
-    favorites.value.reduce((sum, creature) => sum + creature.attack, 0),
-  )
-  // Éviter la division par zéro lorsque la liste des favoris est vide.
-  const averageAttack = computed(() =>
-    favoritesCount.value === 0 ? 0 : totalAttack.value / favoritesCount.value,
-  )
-
-  // Même action depuis une carte ou le panneau : ajouter ou retirer cet id de la sélection.
-  function toggleFavorite(id) {
-    // Seule une créature encore présente peut devenir favorite.
-    if (!creatures.value.some((creature) => creature.id === id)) return
-
-    if (favoriteIds.value.includes(id)) {
-      favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
-    } else {
-      favoriteIds.value.push(id)
-    }
-  }
-
-  // filter remplace les tableaux : conserver un accès réactif au store dans les composants.
-  function remove(id) {
-    // Bannir retire aussi la référence éventuelle dans les favoris.
-    creatures.value = creatures.value.filter((creature) => creature.id !== id)
-    favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
-  }
-
-  // Renvoie le nouvel id, ou null si les règles communes ne sont pas satisfaites.
-  function add(creature) {
-    if (Object.keys(validateCreature(creature)).length) return null
-
-    // Un UUID ne dépend ni du nombre de cartes ni des monstres déjà bannis.
-    let id = crypto.randomUUID()
-    while (creatures.value.some((existing) => existing.id === id)) id = crypto.randomUUID()
-    // Copier les champs prévus pour rester indépendant du brouillon réactif du formulaire.
-    creatures.value.push({
-      id,
-      name: creature.name.trim(),
-      type: creature.type,
-      hp: creature.hp,
-      attack: creature.attack,
-      defense: creature.defense,
-      legend: creature.legend.trim(),
-    })
-    return id
-  }
-
-  // Les refs retournées constituent l’état partagé, visible dans Vue DevTools.
-  return {
-    creatures, favoriteIds,
-    favorites, favoritesCount, totalHp, totalAttack, averageAttack,
-    toggleFavorite, remove, add,
-  }
-})
 </file>
 
 </files>
