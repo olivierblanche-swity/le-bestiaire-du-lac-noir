@@ -672,25 +672,6 @@ export function saveBestiary(state) {
 }
 </file>
 
-<file path="src/views/InvocationView.vue">
-<script setup>
-import { onMounted } from 'vue';
-import InvocationForm from '../components/InvocationForm.vue'
-// Route invocation : le composant InvocationForm porte la saisie, la validation et l’envoi.
-
-onMounted(() => {
-  document.title = 'Invocation - Le Bestiaire du Lac Noir'
-})
-</script>
-
-<template>
-  <section id="invocation" class="mx-auto max-w-xl">
-    <h1 class="poster-title mb-8 font-title text-4xl text-ocre">Invoquer une créature</h1>
-    <InvocationForm />
-  </section>
-</template>
-</file>
-
 <file path="index.html">
 <!DOCTYPE html>
 <html lang="fr">
@@ -739,19 +720,91 @@ onMounted(() => {
 }
 </file>
 
+<file path="src/router/index.js">
+import { createRouter, createWebHashHistory } from "vue-router";
+// Les noms sont utilisés par Header et InvocationForm pour naviguer sans écrire les chemins.
+// Le routeur choisit la vue ; Pinia garde les données quand cette vue change.
+
+const router = createRouter({
+  // Le chemin après # reste côté navigateur : aucun réglage serveur nécessaire.
+  history: createWebHashHistory(),
+  routes: [
+    {
+      path: "/",
+      name: "bestiary",
+      // import() charge la vue à la demande et crée un fichier séparé au build.
+      component: () => import("../views/BestiaryView.vue"),
+    },
+    {
+      path: "/invoquer",
+      name: "invocation",
+      // Le formulaire est téléchargé seulement à la première visite de sa route.
+      component: () => import("../views/InvocationView.vue"),
+    },
+    {
+      path: "/:pathMatch(.*)*", // :pathMatch(.*)* = pour accepter tout dans l url apres le / 
+      name: "not-found",
+      component: () => import("../views/NotFoundView.vue"),
+    },
+  ],
+});
+
+export default router;
+</file>
+
+<file path="src/views/InvocationView.vue">
+<script setup>
+import { onMounted, ref } from 'vue';
+import InvocationForm from '../components/InvocationForm.vue'
+import { useRouter } from 'vue-router'
+import { useBestiaryStore } from '../components/UseBestiary.vue'
+
+const router = useRouter()
+const bestiary = useBestiaryStore()
+
+const submitting = ref(false)
+
+async function invokeCreature(creature) {
+  if (submitting.value) return
+    submitting.value = true
+
+  try {
+    if (bestiary.add(creature) !== null) {
+      await router.push({ name: 'bestiary' })
+    }
+  } finally {
+    submitting.value = false
+  }
+}
+
+onMounted(() => {
+  document.title = 'Invocation - Le Bestiaire du Lac Noir'
+})
+</script>
+
+<template>
+  <section id="invocation" class="mx-auto max-w-xl">
+    <h1 class="poster-title mb-8 font-title text-4xl text-ocre">Invoquer une créature</h1>
+    <InvocationForm
+    :submitting="submitting"
+    @invoke="invokeCreature"
+    />
+  </section>
+</template>
+</file>
+
 <file path="src/components/CreatureCard.vue">
 <script setup>
-import { computed } from 'vue'
-// Présente la créature reçue de CreaturesList et appelle directement les gestes Pinia.
-import { useBestiaryStore } from './UseBestiary.vue'
 
-// La carte reçoit une créature pour l’afficher, sans modifier ses données.
+
+// La carte reçoit une créature pour l’afficher, sans modifier ses données et recois si il est favoris ou non 
 const props = defineProps({
   creature: { type: Object, required: true },
+  isFavorited: { type: Boolean, default: false },
 })
-const bestiary = useBestiaryStore()
-// L’état visuel se déduit des identifiants favoris conservés dans le store.
-const isFavorite = computed(() => bestiary.favoriteIds.includes(props.creature.id))
+const emit = defineEmits(['toggle-favorite', 'banish'])
+
+
 </script>
 
 <template>
@@ -795,16 +848,16 @@ const isFavorite = computed(() => bestiary.favoriteIds.includes(props.creature.i
               <button
               type="button"
               class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest"
-              :class="isFavorite ? 'bg-sang text-papier' : 'text-sang hover:bg-sang hover:text-papier'"
-              :aria-label="`${isFavorite ? 'Retirer' : 'Ajouter'} ${creature.name} ${isFavorite ? 'des' : 'aux'} favoris`"
-              @click="bestiary.toggleFavorite(creature.id)"
+              :class="isFavorited ? 'bg-sang text-papier' : 'text-sang hover:bg-sang hover:text-papier'"
+              :aria-label="`${isFavorited ? 'Retirer' : 'Ajouter'} ${creature.name} ${isFavorited ? 'des' : 'aux'} favoris`"
+              @click="emit('toggle-favorite', creature.id)"
             >
-              {{ isFavorite ? '♥ En favori' : '♡ Ajouter aux favoris' }}
+              {{ isFavorited ? '♥ En favori' : '♡ Ajouter aux favoris' }}
             </button>
               <button
                 type="button"
                 :aria-label="`Bannir ${creature.name}`"
-                @click="bestiary.remove(creature.id)"
+                @click="emit('banish', creature.id)"
                 class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
               >
                 ✕ Bannir
@@ -834,7 +887,14 @@ const bestiary = useBestiaryStore()
     </div>
     <!-- Une seule prop par carte ; la clé id permet à Vue de suivre les suppressions. -->
     <div class="grid gap-8 sm:grid-cols-2">
-      <CreatureCard v-for="creature in bestiary.creatures" :key="creature.id" :creature="creature" />
+      <CreatureCard 
+      v-for="creature in bestiary.creatures" 
+      :key="creature.id" 
+      :creature="creature"
+      :is-favorited="bestiary.favoriteIds.includes(creature.id)" 
+      @toggle-favorite="bestiary.toggleFavorite($event)"
+      @banish="bestiary.remove($event)"  
+      />
     </div>
   </div>
 </template>
@@ -842,11 +902,17 @@ const bestiary = useBestiaryStore()
 
 <file path="src/components/FavoritesAside.vue">
 <script setup>
-import { useBestiaryStore } from './UseBestiary.vue'
-// Affiche sélection et totaux partagés ; leurs calculs se trouvent dans components/UseBestiary.vue.
 
-// Le panneau lit le store directement, sans données transmises par la vue.
-const bestiary = useBestiaryStore()
+// Props venant de Bestiary.vue
+const props = defineProps({
+  favorites: { type: Array, required: true },
+  totalHp: { type: Number, required: true },
+  totalAttack: { type: Number, required: true },
+  averageAttack: { type: Number, required: true },
+})
+// emit envoyé a BestiaryView.vue
+const emit = defineEmits(['remove-favorite'])
+
 </script>
 
 <template>
@@ -858,8 +924,10 @@ const bestiary = useBestiaryStore()
     <hr class="my-4 border-papier/20" />
 
     <!-- Le même geste que sur la carte synchronise les deux affichages. -->
-    <ul v-if="bestiary.favoritesCount" class="space-y-3">
-      <li v-for="creature in bestiary.favorites" :key="creature.id" class="flex items-center justify-between gap-2">
+    <ul v-if="favorites.length > 0" class="space-y-3">
+      <li v-for="creature in favorites" 
+      :key="creature.id" 
+      class="flex items-center justify-between gap-2">
         <div>
           <p class="font-display text-xl leading-5 text-ocre">{{ creature.name }}</p>
           <p class="text-base text-papier/70">♥ {{ creature.hp }} · ♠ {{ creature.attack }}</p>
@@ -868,7 +936,7 @@ const bestiary = useBestiaryStore()
           type="button"
           :aria-label="`Retirer ${creature.name} des favoris`"
           class="border border-papier/40 px-2 text-papier/70 hover:border-sang hover:text-sang"
-          @click="bestiary.toggleFavorite(creature.id)"
+          @click="emit('remove-favorite', creature.id)"
         >✕</button>
       </li>
     </ul>
@@ -880,101 +948,24 @@ const bestiary = useBestiaryStore()
     <dl class="mt-6 space-y-2 border-t-2 border-papier/20 pt-4">
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>FAVORIS</dt>
-        <dd class="text-ocre">{{ bestiary.favoritesCount }}</dd>
+        <dd class="text-ocre">{{ favorites.length }}</dd>
       </div>
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>PV TOTAUX</dt>
-        <dd class="text-ocre">{{ bestiary.totalHp }}</dd>
+        <dd class="text-ocre">{{ totalHp }}</dd>
       </div>
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>ATTAQUE TOTALE</dt>
-        <dd class="text-ocre">{{ bestiary.totalAttack }}</dd>
+        <dd class="text-ocre">{{ totalAttack }}</dd>
       </div>
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>ATTAQUE MOYENNE</dt>
         <!-- L’arrondi est une présentation : le store conserve un nombre. -->
-        <dd class="text-ocre">{{ bestiary.averageAttack.toFixed(1) }}</dd>
+        <dd class="text-ocre">{{ averageAttack.toFixed(1) }}</dd>
       </div>
     </dl>
   </aside>
 </template>
-</file>
-
-<file path="src/router/index.js">
-import { createRouter, createWebHashHistory } from "vue-router";
-// Les noms sont utilisés par Header et InvocationForm pour naviguer sans écrire les chemins.
-// Le routeur choisit la vue ; Pinia garde les données quand cette vue change.
-
-const router = createRouter({
-  // Le chemin après # reste côté navigateur : aucun réglage serveur nécessaire.
-  history: createWebHashHistory(),
-  routes: [
-    {
-      path: "/",
-      name: "bestiary",
-      // import() charge la vue à la demande et crée un fichier séparé au build.
-      component: () => import("../views/BestiaryView.vue"),
-    },
-    {
-      path: "/invoquer",
-      name: "invocation",
-      // Le formulaire est téléchargé seulement à la première visite de sa route.
-      component: () => import("../views/InvocationView.vue"),
-    },
-    {
-      path: "/:pathMatch(.*)*", // :pathMatch(.*)* = pour accepter tout dans l url apres le / 
-      name: "not-found",
-      component: () => import("../views/NotFoundView.vue"),
-    },
-  ],
-});
-
-export default router;
-</file>
-
-<file path="src/views/BestiaryView.vue">
-<script setup>
-import { onMounted } from 'vue';
-import CreaturesList from '../components/CreaturesList.vue'
-// Route bestiary : assembler les deux zones, sans gérer les données ou les actions.
-import FavoritesAside from '../components/FavoritesAside.vue'
-
-onMounted(() => {
-  document.title = 'Le Bestiaire - Le Bestiaire du Lac Noir'
-})
-</script>
-
-<template>
-  <!-- La vue assemble les deux zones ; chaque composant gère son affichage. -->
-  <section id="bestiaire" class="grid gap-10 lg:grid-cols-3">
-    <CreaturesList />
-    <FavoritesAside />
-  </section>
-</template>
-</file>
-
-<file path="src/App.vue">
-<script setup>
-
-import HeaderComponents from './components/Header.vue'
-// Coquille commune : Header et Footer restent affichés quand RouterView change de vue.
-import { RouterView } from 'vue-router'
-import FooterComponents from './components/Footer.vue'
-
-</script>
-
-<template>
-
-<header-components />
-<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
-  <!-- La vue correspondant à l'adresse actuelle est affichée ici. -->
-  <RouterView />
-</main>
-<footer-components />
-
-</template>
-
-<style scoped></style>
 </file>
 
 <file path="src/components/Header.vue">
@@ -1011,19 +1002,93 @@ import { RouterLink } from 'vue-router'
 </style>
 </file>
 
+<file path="src/views/BestiaryView.vue">
+<script setup>
+import { onMounted } from 'vue';
+import CreaturesList from '../components/CreaturesList.vue'
+// Route bestiary : assembler les deux zones, sans gérer les données ou les actions.
+import FavoritesAside from '../components/FavoritesAside.vue'
+import { useBestiaryStore } from '../components/UseBestiary.vue'
+
+const bestiary = useBestiaryStore()
+
+onMounted(() => {
+  document.title = 'Le Bestiaire - Le Bestiaire du Lac Noir'
+})
+</script>
+
+<template>
+  <!-- La vue assemble les deux zones ; chaque composant gère son affichage. -->
+  <section id="bestiaire" class="grid gap-10 lg:grid-cols-3">
+    <CreaturesList />
+    <FavoritesAside 
+    :favorites="bestiary.favorites"
+    :total-hp="bestiary.totalHp"
+    :total-attack="bestiary.totalAttack"
+    :average-attack="bestiary.averageAttack"
+    @remove-favorite="bestiary.toggleFavorite($event)"
+    />
+  </section>
+</template>
+</file>
+
+<file path="src/App.vue">
+<script setup>
+
+import HeaderComponents from './components/Header.vue'
+// Coquille commune : Header et Footer restent affichés quand RouterView change de vue.
+import { RouterView } from 'vue-router'
+import FooterComponents from './components/Footer.vue'
+
+</script>
+
+<template>
+
+<header-components />
+<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+  <!-- La vue correspondant à l'adresse actuelle est affichée ici. -->
+  <RouterView />
+</main>
+<footer-components />
+
+</template>
+
+<style scoped></style>
+</file>
+
+<file path="src/main.js">
+import { createApp } from 'vue'
+// Point d’entrée : Pinia et restauration du bestiaire précèdent le chargement des vues.
+// Parcours des données : composants -> components/UseBestiary.vue -> utils/bestiaryStorage.js.
+import { createPinia } from 'pinia'
+import App from './App.vue'
+import { useBestiaryStore } from './components/UseBestiary.vue'
+import router from './router'
+import './assets/main.css'
+
+const app = createApp(App)
+const pinia = createPinia()
+
+// Pinia est partagé par toutes les vues, même celles chargées à la demande.
+app.use(pinia)
+// Créer la mémoire dès le démarrage, sans dépendre de la première vue visitée.
+useBestiaryStore(pinia)
+
+app.use(router)
+app.mount('#app')
+</file>
+
 <file path="src/components/InvocationForm.vue">
 <script setup>
 import { nextTick, reactive, ref } from 'vue'
 // Saisie locale -> règles communes -> action add du store -> route nommée bestiary.
-import { RouterLink, useRouter } from 'vue-router'
-import { useBestiaryStore } from './UseBestiary.vue'
+import { RouterLink } from 'vue-router'
+
 import { creatureTypes, validateCreature } from '../utils/creatureValidation'
 
-const router = useRouter()
-const bestiary = useBestiaryStore()
+
 const formElement = ref(null)
-// Bloquer les doubles envois pendant le changement de route.
-const submitting = ref(false)
+
 // Les nombres commencent vides : zéro reste une vraie saisie pour attaque/défense.
 const creature = reactive({ name: '', type: 'Lac', hp: '', attack: '', defense: '', legend: '' })
 // Objet { champ: message } ; aucune erreur au chargement du formulaire.
@@ -1033,9 +1098,14 @@ const errors = ref({})
 function clearResolvedError(field) {
   if (errors.value[field] && !validateCreature(creature)[field]) delete errors.value[field]
 }
+const props = defineProps({
+  submitting: { type: Boolean, default: false },
+})
+
+const emit = defineEmits(['invoke'])
 
 async function submit() {
-  if (submitting.value) return
+  if (props.submitting) return
   errors.value = validateCreature(creature)
   if (Object.keys(errors.value).length) {
     // Attendre le rendu des attributs aria-invalid avant de chercher le premier champ.
@@ -1043,20 +1113,13 @@ async function submit() {
     formElement.value.querySelector('[aria-invalid="true"]')?.focus()
     return
   }
-  submitting.value = true
-  try {
-    // Le store vérifie aussi les données et génère l’id ; null signifie ajout refusé.
-    if (bestiary.add(creature) !== null) await router.push({ name: 'bestiary' })
-  } finally {
-    // Libérer le bouton même si la navigation échoue.
-    submitting.value = false
-  }
+  emit('invoke', { ...creature })
 }
 </script>
 
 <template>
   <!-- novalidate évite les bulles natives ; submit.prevent évite le rechargement.
-       validateCreature applique les règles communes ; aria-describedby relie les erreurs aux champs. -->
+  validateCreature applique les règles communes ; aria-describedby relie les erreurs aux champs. -->
 <form ref="formElement" novalidate @submit.prevent="submit"
           class="paper relative space-y-6 border-[6px] border-double border-encre p-7 text-encre shadow-[8px_8px_0_0_rgba(0,0,0,0.6)]"
         >
@@ -1182,28 +1245,6 @@ async function submit() {
           </div>
         </form>
 </template>
-</file>
-
-<file path="src/main.js">
-import { createApp } from 'vue'
-// Point d’entrée : Pinia et restauration du bestiaire précèdent le chargement des vues.
-// Parcours des données : composants -> components/UseBestiary.vue -> utils/bestiaryStorage.js.
-import { createPinia } from 'pinia'
-import App from './App.vue'
-import { useBestiaryStore } from './components/UseBestiary.vue'
-import router from './router'
-import './assets/main.css'
-
-const app = createApp(App)
-const pinia = createPinia()
-
-// Pinia est partagé par toutes les vues, même celles chargées à la demande.
-app.use(pinia)
-// Créer la mémoire dès le démarrage, sans dépendre de la première vue visitée.
-useBestiaryStore(pinia)
-
-app.use(router)
-app.mount('#app')
 </file>
 
 </files>

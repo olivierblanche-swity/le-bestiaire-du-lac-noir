@@ -52,8 +52,8 @@ const emit = defineEmits(['toggle-favorite', 'banish'])
               <button
               type="button"
               class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest"
-              :class="isFavorite ? 'bg-sang text-papier' : 'text-sang hover:bg-sang hover:text-papier'"
-              :aria-label="`${isFavorite ? 'Retirer' : 'Ajouter'} ${creature.name} ${isFavorite ? 'des' : 'aux'} favoris`"
+              :class="isFavorited ? 'bg-sang text-papier' : 'text-sang hover:bg-sang hover:text-papier'"
+              :aria-label="`${isFavorited ? 'Retirer' : 'Ajouter'} ${creature.name} ${isFavorited ? 'des' : 'aux'} favoris`"
               @click="emit('toggle-favorite', creature.id)"
             >
               {{ isFavorited ? '♥ En favori' : '♡ Ajouter aux favoris' }}
