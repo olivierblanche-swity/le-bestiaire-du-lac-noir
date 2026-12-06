@@ -1,9 +1,15 @@
 ﻿<script setup>
-import { useBestiaryStore } from './UseBestiary.vue'
-// Affiche sélection et totaux partagés ; leurs calculs se trouvent dans components/UseBestiary.vue.
 
-// Le panneau lit le store directement, sans données transmises par la vue.
-const bestiary = useBestiaryStore()
+// Props venant de Bestiary.vue
+const props = defineProps({
+  favorites: { type: Array, required: true },
+  totalHp: { type: Number, required: true },
+  totalAttack: { type: Number, required: true },
+  averageAttack: { type: Number, required: true },
+})
+// emit envoyé a BestiaryView.vue
+const emit = defineEmits(['remove-favorite'])
+
 </script>
 
 <template>
@@ -15,8 +21,10 @@ const bestiary = useBestiaryStore()
     <hr class="my-4 border-papier/20" />
 
     <!-- Le même geste que sur la carte synchronise les deux affichages. -->
-    <ul v-if="bestiary.favoritesCount" class="space-y-3">
-      <li v-for="creature in bestiary.favorites" :key="creature.id" class="flex items-center justify-between gap-2">
+    <ul v-if="favorites.length > 0" class="space-y-3">
+      <li v-for="creature in favorites" 
+      :key="creature.id" 
+      class="flex items-center justify-between gap-2">
         <div>
           <p class="font-display text-xl leading-5 text-ocre">{{ creature.name }}</p>
           <p class="text-base text-papier/70">♥ {{ creature.hp }} · ♠ {{ creature.attack }}</p>
@@ -25,7 +33,7 @@ const bestiary = useBestiaryStore()
           type="button"
           :aria-label="`Retirer ${creature.name} des favoris`"
           class="border border-papier/40 px-2 text-papier/70 hover:border-sang hover:text-sang"
-          @click="bestiary.toggleFavorite(creature.id)"
+          @click="emit('remove-favorite', creature.id)"
         >✕</button>
       </li>
     </ul>
@@ -37,20 +45,20 @@ const bestiary = useBestiaryStore()
     <dl class="mt-6 space-y-2 border-t-2 border-papier/20 pt-4">
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>FAVORIS</dt>
-        <dd class="text-ocre">{{ bestiary.favoritesCount }}</dd>
+        <dd class="text-ocre">{{ favorites.length }}</dd>
       </div>
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>PV TOTAUX</dt>
-        <dd class="text-ocre">{{ bestiary.totalHp }}</dd>
+        <dd class="text-ocre">{{ totalHp }}</dd>
       </div>
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>ATTAQUE TOTALE</dt>
-        <dd class="text-ocre">{{ bestiary.totalAttack }}</dd>
+        <dd class="text-ocre">{{ totalAttack }}</dd>
       </div>
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>ATTAQUE MOYENNE</dt>
         <!-- L’arrondi est une présentation : le store conserve un nombre. -->
-        <dd class="text-ocre">{{ bestiary.averageAttack.toFixed(1) }}</dd>
+        <dd class="text-ocre">{{ averageAttack.toFixed(1) }}</dd>
       </div>
     </dl>
   </aside>

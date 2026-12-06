@@ -1,15 +1,14 @@
 <script setup>
-import { computed } from 'vue'
-// Présente la créature reçue de CreaturesList et appelle directement les gestes Pinia.
-import { useBestiaryStore } from './UseBestiary.vue'
 
-// La carte reçoit une créature pour l’afficher, sans modifier ses données.
+
+// La carte reçoit une créature pour l’afficher, sans modifier ses données et recois si il est favoris ou non 
 const props = defineProps({
   creature: { type: Object, required: true },
+  isFavorited: { type: Boolean, default: false },
 })
-const bestiary = useBestiaryStore()
-// L’état visuel se déduit des identifiants favoris conservés dans le store.
-const isFavorite = computed(() => bestiary.favoriteIds.includes(props.creature.id))
+const emit = defineEmits(['toggle-favorite', 'banish'])
+
+
 </script>
 
 <template>
@@ -55,14 +54,14 @@ const isFavorite = computed(() => bestiary.favoriteIds.includes(props.creature.i
               class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest"
               :class="isFavorite ? 'bg-sang text-papier' : 'text-sang hover:bg-sang hover:text-papier'"
               :aria-label="`${isFavorite ? 'Retirer' : 'Ajouter'} ${creature.name} ${isFavorite ? 'des' : 'aux'} favoris`"
-              @click="bestiary.toggleFavorite(creature.id)"
+              @click="emit('toggle-favorite', creature.id)"
             >
-              {{ isFavorite ? '♥ En favori' : '♡ Ajouter aux favoris' }}
+              {{ isFavorited ? '♥ En favori' : '♡ Ajouter aux favoris' }}
             </button>
               <button
                 type="button"
                 :aria-label="`Bannir ${creature.name}`"
-                @click="bestiary.remove(creature.id)"
+                @click="emit('banish', creature.id)"
                 class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
               >
                 ✕ Bannir
