@@ -1,5 +1,10 @@
 <script setup>
+import { onMounted } from 'vue';
 import { RouterLink } from 'vue-router'
+
+onMounted(() => {
+  document.title = 'Plouf dans le lac - Le Bestiaire du Lac Noir'
+})
 </script>
 
 <template>

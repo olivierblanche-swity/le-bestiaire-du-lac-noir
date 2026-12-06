@@ -1,6 +1,11 @@
 <script setup>
+import { onMounted } from 'vue';
 import InvocationForm from '../components/InvocationForm.vue'
 // Route invocation : le composant InvocationForm porte la saisie, la validation et l’envoi.
+
+onMounted(() => {
+  document.title = 'Invocation - Le Bestiaire du Lac Noir'
+})
 </script>
 
 <template>

@@ -1,7 +1,12 @@
 <script setup>
+import { onMounted } from 'vue';
 import CreaturesList from '../components/CreaturesList.vue'
 // Route bestiary : assembler les deux zones, sans gérer les données ou les actions.
 import FavoritesAside from '../components/FavoritesAside.vue'
+
+onMounted(() => {
+  document.title = 'Le Bestiaire - Le Bestiaire du Lac Noir'
+})
 </script>
 
 <template>
