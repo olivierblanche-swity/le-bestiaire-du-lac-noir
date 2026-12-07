@@ -3,6 +3,7 @@ import { createRouter, createWebHashHistory } from "vue-router";
 // Le routeur choisit la vue ; Pinia garde les données quand cette vue change.
 
 const router = createRouter({
+  // Chaque route associe path (adresse), name (nom utilisé dans le code) et component (vue).
   // Le chemin après # reste côté navigateur : aucun réglage serveur nécessaire.
   history: createWebHashHistory(),
   routes: [
@@ -19,11 +20,13 @@ const router = createRouter({
       component: () => import("../views/InvocationView.vue"),
     },
     {
-      path: "/:pathMatch(.*)*", // :pathMatch(.*)* = pour accepter tout dans l url apres le / 
+      // Cette route de secours correspond aux adresses qui ne correspondent pas aux routes précédentes.
+      path: "/:pathMatch(.*)*", // :pathMatch(.*)* accepte le reste du chemin, même avec plusieurs /.
       name: "not-found",
       component: () => import("../views/NotFoundView.vue"),
     },
   ],
 });
 
+// main.js importe ce routeur pour l'installer dans l'application.
 export default router;

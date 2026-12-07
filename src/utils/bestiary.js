@@ -1,4 +1,8 @@
-// Initial data used only when there is no saved bestiary.
+// Créatures de départ utilisées si la sauvegarde est absente ou invalide.
+// export permet au store d'importer ce tableau ; [] contient les objets créatures {}.
+// id identifie une créature ; name et type servent à l'affichage.
+// hp = points de vie, attack = attaque, defense = défense, legend = petit texte descriptif.
+// Ces données ne sont pas les favoris : le store garde leurs ids dans un tableau séparé.
 export const initialCreatures = [
   {
     id: 1,

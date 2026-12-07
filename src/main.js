@@ -7,6 +7,7 @@ import { useBestiaryStore } from './components/UseBestiary.vue'
 import router from './router'
 import './assets/main.css'
 
+// createApp prépare l'application à partir du composant racine App.vue.
 const app = createApp(App)
 const pinia = createPinia()
 
@@ -15,5 +16,6 @@ app.use(pinia)
 // Créer la mémoire dès le démarrage, sans dépendre de la première vue visitée.
 useBestiaryStore(pinia)
 
+// use installe le routeur ; mount affiche l'application dans <div id="app"> d'index.html.
 app.use(router)
 app.mount('#app')

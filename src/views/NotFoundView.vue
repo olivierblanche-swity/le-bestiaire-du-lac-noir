@@ -2,6 +2,8 @@
 import { onMounted } from 'vue';
 import { RouterLink } from 'vue-router'
 
+// Le routeur affiche cette vue quand aucune adresse définie ne correspond.
+// onMounted met à jour le titre de l'onglet lorsque cette vue est montée.
 onMounted(() => {
   document.title = 'Plouf dans le lac - Le Bestiaire du Lac Noir'
 })

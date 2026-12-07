@@ -2,6 +2,8 @@
 import { onMounted } from 'vue'
 import InvocationForm from '../components/InvocationForm.vue'
 
+// Cette vue présente l'écran ; le formulaire s'occupe de la saisie et de l'ajout au store.
+// onMounted change le titre de l'onglet quand la vue est montée.
 onMounted(() => {
   document.title = 'Invocation - Le Bestiaire du Lac Noir'
 })

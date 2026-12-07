@@ -7,36 +7,50 @@ import { useBestiaryStore } from './UseBestiary.vue'
 import { creatureTypes, validateCreature } from '../utils/creatureValidation'
 
 
+// ref conserve une valeur réactive ; en JavaScript on la lit avec .value.
+// Le ref du template remplacera null par l'élément HTML du formulaire après son affichage.
 const formElement = ref(null)
 
 // Les nombres commencent vides : zéro reste une vraie saisie pour attaque/défense.
+// reactive suit les changements des propriétés de cet objet, sans .value.
 const creature = reactive({ name: '', type: 'Lac', hp: '', attack: '', defense: '', legend: '' })
 // Objet { champ: message } ; aucune erreur au chargement du formulaire.
 const errors = ref({})
 
 // Pendant la saisie, on retire seulement une erreur déjà affichée et corrigée.
 function clearResolvedError(field) {
+  // creature[field] ou errors[field] utilise le nom contenu dans field, par exemple 'hp'.
+  // delete retire uniquement le message dont le champ est maintenant valide.
   if (errors.value[field] && !validateCreature(creature)[field]) delete errors.value[field]
 }
 const bestiary = useBestiaryStore()
+// useRouter donne accès à la navigation depuis une fonction JavaScript.
 const router = useRouter()
+// Ce verrou concerne ce formulaire seulement : il n'a pas besoin d'être dans Pinia.
 const submitting = ref(false)
 
+// async permet d'attendre le rendu de Vue et le changement de route avec await.
 async function submit() {
+  // Ignorer un nouvel envoi si le précédent attend encore la navigation.
   if (submitting.value) return
   errors.value = validateCreature(creature)
+  // Object.keys donne les noms des erreurs : une longueur non nulle signifie qu'il y en a.
   if (Object.keys(errors.value).length) {
     // Attendre le rendu des attributs aria-invalid avant de chercher le premier champ.
     await nextTick()
+    // querySelector cherche le premier champ invalide ; ?. évite l'appel si aucun n'est trouvé.
     formElement.value.querySelector('[aria-invalid="true"]')?.focus()
     return
   }
   submitting.value = true
   try {
+    // ... copie les champs du brouillon. add renvoie un id si l'ajout réussit, sinon null.
     if (bestiary.add({ ...creature }) !== null) {
+      // Attendre la fin de la navigation avant de libérer le verrou.
       await router.push({ name: 'bestiary' })
     }
   } finally {
+    // finally s'exécute aussi si une erreur survient : le formulaire ne reste pas verrouillé.
     submitting.value = false
   }
 }
@@ -53,6 +67,10 @@ async function submit() {
             >DOSSIER CONFIDENTIEL</span
           >
 
+          <!-- v-model relie le champ à creature.name dans les deux sens : saisie et affichage.
+              : transmet une valeur JavaScript ; @input réagit à la saisie.
+              aria-invalid signale une erreur ; aria-describedby relie le champ à son message.
+              v-if n'affiche ce message que si l'erreur existe. -->
           <div>
             <label for="nom" class="block font-display text-xl tracking-widest"
               >Nom (obligatoire, 2 à 30 caractères)</label
@@ -156,6 +174,8 @@ async function submit() {
             <p v-if="errors.legend" id="legend-error" class="mt-1 text-base text-sang">{{ errors.legend }}</p>
           </div>
 
+          <!-- Dans le template, Vue lit les refs sans .value.
+              :disabled bloque le bouton pendant l'envoi ; RouterLink revient sans recharger la page. -->
           <div class="flex flex-wrap items-center gap-5">
             <button
               type="submit"

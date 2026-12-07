@@ -1,6 +1,7 @@
-<script setup>
+﻿<script setup>
 import { useBestiaryStore } from './UseBestiary.vue'
 
+// Lire les données via bestiary conserve leur mise à jour automatique à l'écran.
 const bestiary = useBestiaryStore()
 </script>
 
@@ -12,7 +13,8 @@ const bestiary = useBestiaryStore()
     <h2 id="favorites-title" class="font-title text-3xl text-ocre">Mes favoris</h2>
     <hr class="my-4 border-papier/20" />
 
-    <!-- Le même geste que sur la carte synchronise les deux affichages. -->
+    <!-- v-if affiche la liste seulement si elle contient des favoris.
+        v-for répète une ligne par favori ; le bouton appelle la même action que la carte. -->
     <ul v-if="bestiary.favorites.length > 0" class="space-y-3">
       <li v-for="creature in bestiary.favorites"
       :key="creature.id"
@@ -29,6 +31,7 @@ const bestiary = useBestiaryStore()
         >✕</button>
       </li>
     </ul>
+    <!-- v-else affiche ce message lorsque la condition du v-if est fausse. -->
     <p v-else class="text-papier/70">
       Aucun favori pour l'instant. Qui oses-tu inviter à la séance ?
     </p>
@@ -49,7 +52,7 @@ const bestiary = useBestiaryStore()
       </div>
       <div class="flex justify-between font-display text-xl tracking-widest">
         <dt>ATTAQUE MOYENNE</dt>
-        <!-- L’arrondi est une présentation : le store conserve un nombre. -->
+        <!-- toFixed(1) produit un texte avec une décimale, sans changer le nombre dans le store. -->
         <dd class="text-ocre">{{ bestiary.averageAttack.toFixed(1) }}</dd>
       </div>
     </dl>

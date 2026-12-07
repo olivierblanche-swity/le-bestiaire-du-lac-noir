@@ -15,7 +15,9 @@ const bestiary = useBestiaryStore()
         {{ bestiary.creatures.length }} créatures à l'affiche
       </p>
     </div>
-    <!-- Une seule prop par carte ; la clé id permet à Vue de suivre les suppressions. -->
+    <!-- v-for crée une carte pour chaque créature du store.
+        :key donne à Vue un identifiant stable pour suivre chaque carte après une suppression.
+        :creature transmet l'objet à la prop de CreatureCard ; les actions restent dans Pinia. -->
     <div class="grid gap-8 sm:grid-cols-2">
       <CreatureCard
       v-for="creature in bestiary.creatures"

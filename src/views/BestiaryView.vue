@@ -5,6 +5,7 @@ import CreaturesList from '../components/CreaturesList.vue'
 import FavoritesAside from '../components/FavoritesAside.vue'
 
 
+// onMounted s'exécute quand la vue est montée ; document.title change le titre de l'onglet.
 onMounted(() => {
   document.title = 'Le Bestiaire - Le Bestiaire du Lac Noir'
 })

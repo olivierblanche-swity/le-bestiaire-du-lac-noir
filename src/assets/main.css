@@ -1,10 +1,13 @@
 @import "tailwindcss";
+/* Tailwind fournit les classes des templates : p-4 = espacement intérieur,
+   flex/grid = disposition, hover: = au survol, sm:/lg: = à partir d'une largeur donnée. */
 /* Feuille globale importée dans main.js : thème Tailwind, base, décors réutilisables.
    Les styles propres à la navigation restent dans Header.vue (style scoped). */
 
 /* Les couleurs et polices du template deviennent des classes Tailwind :
    text-ocre, bg-abysse, font-title, etc. */
 @theme {
+  /* Ces variables créent les couleurs et polices utilisables dans les classes Tailwind. */
   --font-title: "Creepster", cursive;
   --font-display: "Bebas Neue", sans-serif;
   --font-type: "Special Elite", monospace;
@@ -19,6 +22,7 @@
 }
 
 @layer base {
+  /* base regroupe les styles généraux ; components plus bas regroupe les décors réutilisés. */
   /* Fond et typographie hérités par les deux vues. */
   body {
     min-height: 100vh;

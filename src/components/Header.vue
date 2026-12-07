@@ -20,6 +20,7 @@ import { RouterLink } from 'vue-router'
 </template>
 
 <style scoped>
+/* scoped limite ces règles à ce composant. var lit une couleur définie dans main.css. */
 /* RouterLink indique automatiquement la route courante avec aria-current. */
 .nav-link[aria-current='page'] {
   border-color: var(--color-ocre);

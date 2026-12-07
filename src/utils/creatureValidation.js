@@ -1,3 +1,4 @@
+// Liste commune au menu du formulaire et au contrôle du type choisi.
 export const creatureTypes = ['Lac', 'Marais', 'Spectre', 'Bête', 'Savant']
 
 // Une seule définition des règles, utilisée par le formulaire et par le store.
@@ -6,6 +7,7 @@ export const creatureTypes = ['Lac', 'Marais', 'Spectre', 'Bête', 'Savant']
 // Ne modifie pas l’entrée : le nettoyage avant ajout appartient au store.
 export function validateCreature(creature) {
   const errors = {}
+  // typeof vérifie que le nom est du texte avant d'appeler trim, qui enlève les espaces autour.
   const name = typeof creature.name === 'string' ? creature.name.trim() : ''
   if (name.length < 2 || name.length > 30) {
     errors.name = 'Saisis un nom de 2 à 30 caractères.'
@@ -14,6 +16,7 @@ export function validateCreature(creature) {
     errors.type = 'Choisis un type dans la liste.'
   }
   // Même contrôle pour les trois statistiques, avec leurs bornes respectives.
+  // Chaque ligne décrit un champ ; la déstructuration donne un nom à ses quatre valeurs.
   for (const [field, label, min, max] of [
     ['hp', 'Les PV doivent être', 1, 200],
     ['attack', 'L’attaque doit être', 0, 50],
@@ -27,5 +30,6 @@ export function validateCreature(creature) {
   if (typeof creature.legend !== 'string' || creature.legend.length > 80) {
     errors.legend = 'La légende ne peut pas dépasser 80 caractères.'
   }
+  // Objet vide = aucune erreur ; sinon chaque propriété contient le message du champ concerné.
   return errors
 }

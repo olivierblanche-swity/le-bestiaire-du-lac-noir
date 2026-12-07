@@ -9,6 +9,7 @@ import FooterComponents from './components/Footer.vue'
 
 <template>
 
+<!-- Les noms avec tirets correspondent aux composants importés en PascalCase ci-dessus. -->
 <header-components />
 <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
   <!-- La vue correspondant à l'adresse actuelle est affichée ici. -->
