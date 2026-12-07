@@ -1,14 +1,13 @@
 <script setup>
+import { computed } from 'vue'
+import { useBestiaryStore } from './UseBestiary.vue'
 
-
-// La carte reçoit une créature pour l’afficher, sans modifier ses données et recois si il est favoris ou non 
+// La prop identifie la créature ; le store gère les favoris et le bannissement.
 const props = defineProps({
   creature: { type: Object, required: true },
-  isFavorited: { type: Boolean, default: false },
 })
-const emit = defineEmits(['toggle-favorite', 'banish'])
-
-
+const bestiary = useBestiaryStore()
+const isFavorited = computed(() => bestiary.favoriteIds.includes(props.creature.id))
 </script>
 
 <template>
@@ -54,14 +53,14 @@ const emit = defineEmits(['toggle-favorite', 'banish'])
               class="flex-1 border-2 border-sang px-2 py-2 font-display text-lg tracking-widest"
               :class="isFavorited ? 'bg-sang text-papier' : 'text-sang hover:bg-sang hover:text-papier'"
               :aria-label="`${isFavorited ? 'Retirer' : 'Ajouter'} ${creature.name} ${isFavorited ? 'des' : 'aux'} favoris`"
-              @click="emit('toggle-favorite', creature.id)"
+              @click="bestiary.toggleFavorite(creature.id)"
             >
               {{ isFavorited ? '♥ En favori' : '♡ Ajouter aux favoris' }}
             </button>
               <button
                 type="button"
                 :aria-label="`Bannir ${creature.name}`"
-                @click="emit('banish', creature.id)"
+                @click="bestiary.remove(creature.id)"
                 class="border-2 border-encre/50 px-2 py-2 font-display text-lg tracking-widest text-encre/60 hover:border-sang hover:text-sang"
               >
                 ✕ Bannir

@@ -17,13 +17,10 @@ const bestiary = useBestiaryStore()
     </div>
     <!-- Une seule prop par carte ; la clé id permet à Vue de suivre les suppressions. -->
     <div class="grid gap-8 sm:grid-cols-2">
-      <CreatureCard 
-      v-for="creature in bestiary.creatures" 
-      :key="creature.id" 
+      <CreatureCard
+      v-for="creature in bestiary.creatures"
+      :key="creature.id"
       :creature="creature"
-      :is-favorited="bestiary.favoriteIds.includes(creature.id)" 
-      @toggle-favorite="bestiary.toggleFavorite($event)"
-      @banish="bestiary.remove($event)"  
       />
     </div>
   </div>

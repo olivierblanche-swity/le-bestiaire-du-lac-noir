@@ -1,7 +1,8 @@
 <script setup>
 import { nextTick, reactive, ref } from 'vue'
 // Saisie locale -> règles communes -> action add du store -> route nommée bestiary.
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
+import { useBestiaryStore } from './UseBestiary.vue'
 
 import { creatureTypes, validateCreature } from '../utils/creatureValidation'
 
@@ -17,14 +18,12 @@ const errors = ref({})
 function clearResolvedError(field) {
   if (errors.value[field] && !validateCreature(creature)[field]) delete errors.value[field]
 }
-const props = defineProps({
-  submitting: { type: Boolean, default: false },
-})
-
-const emit = defineEmits(['invoke'])
+const bestiary = useBestiaryStore()
+const router = useRouter()
+const submitting = ref(false)
 
 async function submit() {
-  if (props.submitting) return
+  if (submitting.value) return
   errors.value = validateCreature(creature)
   if (Object.keys(errors.value).length) {
     // Attendre le rendu des attributs aria-invalid avant de chercher le premier champ.
@@ -32,7 +31,14 @@ async function submit() {
     formElement.value.querySelector('[aria-invalid="true"]')?.focus()
     return
   }
-  emit('invoke', { ...creature })
+  submitting.value = true
+  try {
+    if (bestiary.add({ ...creature }) !== null) {
+      await router.push({ name: 'bestiary' })
+    }
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
