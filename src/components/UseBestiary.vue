@@ -62,9 +62,16 @@ export const useBestiaryStore = defineStore('bestiary', () => {
 
   // filter remplace les tableaux : conserver un accès réactif au store dans les composants.
   function remove(id) {
+    // creation constante pour recevoir si ok ou annuler 
+    const isBanned = confirm("Voulez vous vraiment bannir cette creature ?");
+
     // Bannir retire aussi la référence éventuelle dans les favoris.
-    creatures.value = creatures.value.filter((creature) => creature.id !== id)
-    favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
+    //si isBanned == True 
+    if (isBanned) {
+      creatures.value = creatures.value.filter((creature) => creature.id !== id);
+    favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id);
+    }
+    
   }
 
   // Renvoie le nouvel id, ou null si les règles communes ne sont pas satisfaites.
