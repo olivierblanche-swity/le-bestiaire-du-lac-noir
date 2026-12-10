@@ -1,3 +1,7 @@
+# Adresse du site
+
+https://le-bestiaire-du-lac-noir.vercel.app/#/
+
 # Défi : le Bestiaire du Lac Noir
 
 UE « Framework côté client » (75 34 71 U32 D1) — EAFC Charlemagne — Évaluation
@@ -112,3 +116,6 @@ Un seul critère de l'AA1 non validé empêche la réussite. Les degrés de maî
 - Tu peux utiliser Internet, la documentation et l'IA. Ce qui est évalué, c'est ta compréhension : tu dois pouvoir expliquer chaque choix et modifier ton code sur demande.
 - Ce que tu remets doit être ton travail.
 
+# Adresse du site
+
+https://le-bestiaire-du-lac-noir.vercel.app/#/

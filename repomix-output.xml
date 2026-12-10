@@ -3,6 +3,9 @@ This file is a merged representation of the entire codebase, combined into a sin
 <file_summary>
 This section contains a summary of this file.
 
+<adresse>
+https://le-bestiaire-du-lac-noir.vercel.app/#/
+
 <purpose>
 This file contains a packed representation of the entire repository's contents.
 It is designed to be easily consumable by AI systems for analysis, code review,
@@ -100,111 +103,6 @@ This section contains the contents of the repository's files.
 }
 </file>
 
-<file path="src/components/UseBestiary.vue">
-<script>
-// Ce fichier exporte un store Pinia : il ne dessine aucun élément HTML.
-import { computed, ref, watch } from 'vue'
-import { defineStore } from 'pinia'
-// Mémoire commune : état, valeurs calculées et actions utilisées par les composants.
-// main.js la crée avant les vues ; bestiaryStorage.js gère le format de sauvegarde.
-import { validateCreature } from '../utils/creatureValidation.js'
-import { loadBestiary, saveBestiary } from '../utils/bestiaryStorage.js'
-
-import { initialCreatures } from '../utils/bestiary.js'
-
-// Setup store : ref = état, computed = valeurs déduites, fonctions = actions.
-export const useBestiaryStore = defineStore('bestiary', () => {
-  // Restaurer avant d’afficher une vue, même en arrivant directement sur /invoquer.
-  const saved = loadBestiary()
-  // ? : choisit la sauvegarde si elle est valide, sinon les créatures de départ.
-  // map crée un nouveau tableau ; ... copie chaque objet pour ne pas modifier le modèle initial.
-  const creatures = ref(saved ? saved.creatures : initialCreatures.map((creature) => ({ ...creature })))
-  // Les ids évitent de dupliquer les noms/statistiques des créatures favorites.
-  const favoriteIds = ref(saved ? saved.favoriteIds : [])
-
-  // Point de sauvegarde commun : aucun appel localStorage nécessaire dans les actions.
-  watch(
-    // La première fonction indique ce qu'on surveille ; la seconde réagit aux changements.
-    () => ({ creatures: creatures.value, favoriteIds: favoriteIds.value }),
-    (state) => saveBestiary(state),
-    // deep suit aussi les ajouts dans les tableaux ; immediate initialise la sauvegarde.
-    // flush post regroupe les mutations synchrones (bannissement + retrait du favori).
-    { deep: true, immediate: true, flush: 'post' },
-  )
-
-  // Ces valeurs se recalculent depuis l’état : aucun compteur à synchroniser.
-  // filter garde seulement les créatures dont l'id est présent dans favoriteIds.
-  const favorites = computed(() =>
-    creatures.value.filter((creature) => favoriteIds.value.includes(creature.id)),
-  )
-  const favoritesCount = computed(() => favorites.value.length)
-  // reduce additionne les PV : sum est le total accumulé et 0 la valeur de départ.
-  const totalHp = computed(() => favorites.value.reduce((sum, creature) => sum + creature.hp, 0))
-  const totalAttack = computed(() =>
-    favorites.value.reduce((sum, creature) => sum + creature.attack, 0),
-  )
-  // Éviter la division par zéro lorsque la liste des favoris est vide.
-  const averageAttack = computed(() =>
-    favoritesCount.value === 0 ? 0 : totalAttack.value / favoritesCount.value,
-  )
-
-  // Même action depuis une carte ou le panneau : ajouter ou retirer cet id de la sélection.
-  function toggleFavorite(id) {
-    // some répond à la question : existe-t-il au moins une créature avec cet id ?
-    // Seule une créature encore présente peut devenir favorite.
-    if (!creatures.value.some((creature) => creature.id === id)) return
-
-    if (favoriteIds.value.includes(id)) {
-      // Déjà favori : garder tous les autres ids revient à retirer celui-ci.
-      favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
-    } else {
-      // Pas encore favori : push ajoute son id à la fin du tableau.
-      favoriteIds.value.push(id)
-    }
-  }
-
-  // filter remplace les tableaux : conserver un accès réactif au store dans les composants.
-  function remove(id) {
-    // Bannir retire aussi la référence éventuelle dans les favoris.
-    creatures.value = creatures.value.filter((creature) => creature.id !== id)
-    favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
-  }
-
-  // Renvoie le nouvel id, ou null si les règles communes ne sont pas satisfaites.
-  function add(creature) {
-    // La validation est répétée ici pour protéger aussi les ajouts faits hors du formulaire.
-    if (Object.keys(validateCreature(creature)).length) return null
-
-    // Un UUID ne dépend ni du nombre de cartes ni des monstres déjà bannis.
-    let id = crypto.randomUUID()
-    // Dans le cas très rare d'un id déjà présent, en générer un autre.
-    while (creatures.value.some((existing) => existing.id === id)) id = crypto.randomUUID()
-    // Copier les champs prévus pour rester indépendant du brouillon réactif du formulaire.
-    creatures.value.push({
-      id,
-      // trim retire les espaces au début et à la fin du texte.
-      name: creature.name.trim(),
-      type: creature.type,
-      hp: creature.hp,
-      attack: creature.attack,
-      defense: creature.defense,
-      legend: creature.legend.trim(),
-    })
-    return id
-  }
-
-  // return rend ces données et actions accessibles via bestiary dans les composants.
-  // Dans le store, les refs utilisent .value ; via bestiary, Pinia les lit automatiquement.
-  return {
-    creatures, favoriteIds,
-    favorites, favoritesCount, totalHp, totalAttack, averageAttack,
-    toggleFavorite, remove, add,
-  }
-})
-
-</script>
-</file>
-
 <file path="src/utils/bestiary.js">
 // Créatures de départ utilisées si la sauvegarde est absente ou invalide.
 // export permet au store d'importer ce tableau ; [] contient les objets créatures {}.
@@ -270,6 +168,10 @@ export const initialCreatures = [
 </file>
 
 <file path="README.md">
+# Adresse du site
+
+https://le-bestiaire-du-lac-noir.vercel.app/#/
+
 # Défi : le Bestiaire du Lac Noir
 
 UE « Framework côté client » (75 34 71 U32 D1) — EAFC Charlemagne — Évaluation
@@ -383,6 +285,10 @@ Un seul critère de l'AA1 non validé empêche la réussite. Les degrés de maî
 
 - Tu peux utiliser Internet, la documentation et l'IA. Ce qui est évalué, c'est ta compréhension : tu dois pouvoir expliquer chaque choix et modifier ton code sur demande.
 - Ce que tu remets doit être ton travail.
+
+# Adresse du site
+
+https://le-bestiaire-du-lac-noir.vercel.app/#/
 </file>
 
 <file path="vite.config.js">
@@ -407,6 +313,118 @@ export default defineConfig({
     },
   },
 })
+</file>
+
+<file path="src/components/UseBestiary.vue">
+<script>
+// Ce fichier exporte un store Pinia : il ne dessine aucun élément HTML.
+import { computed, ref, watch } from 'vue'
+import { defineStore } from 'pinia'
+// Mémoire commune : état, valeurs calculées et actions utilisées par les composants.
+// main.js la crée avant les vues ; bestiaryStorage.js gère le format de sauvegarde.
+import { validateCreature } from '../utils/creatureValidation.js'
+import { loadBestiary, saveBestiary } from '../utils/bestiaryStorage.js'
+
+import { initialCreatures } from '../utils/bestiary.js'
+
+// Setup store : ref = état, computed = valeurs déduites, fonctions = actions.
+export const useBestiaryStore = defineStore('bestiary', () => {
+  // Restaurer avant d’afficher une vue, même en arrivant directement sur /invoquer.
+  const saved = loadBestiary()
+  // ? : choisit la sauvegarde si elle est valide, sinon les créatures de départ.
+  // map crée un nouveau tableau ; ... copie chaque objet pour ne pas modifier le modèle initial.
+  const creatures = ref(saved ? saved.creatures : initialCreatures.map((creature) => ({ ...creature })))
+  // Les ids évitent de dupliquer les noms/statistiques des créatures favorites.
+  const favoriteIds = ref(saved ? saved.favoriteIds : [])
+
+  // Point de sauvegarde commun : aucun appel localStorage nécessaire dans les actions.
+  watch(
+    // La première fonction indique ce qu'on surveille ; la seconde réagit aux changements.
+    () => ({ creatures: creatures.value, favoriteIds: favoriteIds.value }),
+    (state) => saveBestiary(state),
+    // deep suit aussi les ajouts dans les tableaux ; immediate initialise la sauvegarde.
+    // flush post regroupe les mutations synchrones (bannissement + retrait du favori).
+    { deep: true, immediate: true, flush: 'post' },
+  )
+
+  // Ces valeurs se recalculent depuis l’état : aucun compteur à synchroniser.
+  // filter garde seulement les créatures dont l'id est présent dans favoriteIds.
+  const favorites = computed(() =>
+    creatures.value.filter((creature) => favoriteIds.value.includes(creature.id)),
+  )
+  const favoritesCount = computed(() => favorites.value.length)
+  // reduce additionne les PV : sum est le total accumulé et 0 la valeur de départ.
+  const totalHp = computed(() => favorites.value.reduce((sum, creature) => sum + creature.hp, 0))
+  const totalAttack = computed(() =>
+    favorites.value.reduce((sum, creature) => sum + creature.attack, 0),
+  )
+  // Éviter la division par zéro lorsque la liste des favoris est vide.
+  const averageAttack = computed(() =>
+    favoritesCount.value === 0 ? 0 : totalAttack.value / favoritesCount.value,
+  )
+
+  // Même action depuis une carte ou le panneau : ajouter ou retirer cet id de la sélection.
+  function toggleFavorite(id) {
+    // some répond à la question : existe-t-il au moins une créature avec cet id ?
+    // Seule une créature encore présente peut devenir favorite.
+    if (!creatures.value.some((creature) => creature.id === id)) return
+
+    if (favoriteIds.value.includes(id)) {
+      // Déjà favori : garder tous les autres ids revient à retirer celui-ci.
+      favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id)
+    } else {
+      // Pas encore favori : push ajoute son id à la fin du tableau.
+      favoriteIds.value.push(id)
+    }
+  }
+
+  // filter remplace les tableaux : conserver un accès réactif au store dans les composants.
+  function remove(id) {
+    // creation constante pour recevoir si ok ou annuler 
+    const isBanned = confirm("Voulez vous vraiment bannir cette creature ?");
+
+    // Bannir retire aussi la référence éventuelle dans les favoris.
+    //si isBanned == True 
+    if (isBanned) {
+      creatures.value = creatures.value.filter((creature) => creature.id !== id);
+    favoriteIds.value = favoriteIds.value.filter((favoriteId) => favoriteId !== id);
+    }
+    
+  }
+
+  // Renvoie le nouvel id, ou null si les règles communes ne sont pas satisfaites.
+  function add(creature) {
+    // La validation est répétée ici pour protéger aussi les ajouts faits hors du formulaire.
+    if (Object.keys(validateCreature(creature)).length) return null
+
+    // Un UUID ne dépend ni du nombre de cartes ni des monstres déjà bannis.
+    let id = crypto.randomUUID()
+    // Dans le cas très rare d'un id déjà présent, en générer un autre.
+    while (creatures.value.some((existing) => existing.id === id)) id = crypto.randomUUID()
+    // Copier les champs prévus pour rester indépendant du brouillon réactif du formulaire.
+    creatures.value.push({
+      id,
+      // trim retire les espaces au début et à la fin du texte.
+      name: creature.name.trim(),
+      type: creature.type,
+      hp: creature.hp,
+      attack: creature.attack,
+      defense: creature.defense,
+      legend: creature.legend.trim(),
+    })
+    return id
+  }
+
+  // return rend ces données et actions accessibles via bestiary dans les composants.
+  // Dans le store, les refs utilisent .value ; via bestiary, Pinia les lit automatiquement.
+  return {
+    creatures, favoriteIds,
+    favorites, favoritesCount, totalHp, totalAttack, averageAttack,
+    toggleFavorite, remove, add,
+  }
+})
+
+</script>
 </file>
 
 <file path="src/utils/creatureValidation.js">
@@ -790,41 +808,6 @@ const router = createRouter({
 export default router;
 </file>
 
-<file path="src/components/Header.vue">
-<script setup>
-import { RouterLink } from 'vue-router'
-// Navigation commune aux deux écrans ; noms de routes définis dans router/index.js.
-</script>
-
-<template>
-  <header class="border-b-4 border-double border-papier/50 bg-abysse/70">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5">
-      <div>
-      <p class="font-display text-sm tracking-[0.4em] text-algue">UNE SÉANCE DE MINUIT</p>
-      <p class="poster-title font-title text-4xl text-ocre sm:text-5xl">Le Bestiaire du Lac Noir</p>
-      </div>
-      <!-- RouterLink change la vue sans recharger le document ni perdre le store. -->
-      <nav aria-label="Navigation principale" class="flex flex-wrap gap-3 font-display text-xl tracking-widest">
-        <RouterLink :to="{ name: 'bestiary' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Bestiaire</RouterLink>
-        <RouterLink :to="{ name: 'invocation' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Invoquer</RouterLink>
-      </nav>
-    </div>
-  </header>
-</template>
-
-<style scoped>
-/* scoped limite ces règles à ce composant. var lit une couleur définie dans main.css. */
-/* RouterLink indique automatiquement la route courante avec aria-current. */
-.nav-link[aria-current='page'] {
-  border-color: var(--color-ocre);
-  background-color: var(--color-ocre);
-  color: var(--color-encre);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-</style>
-</file>
-
 <file path="src/views/InvocationView.vue">
 <script setup>
 import { onMounted } from 'vue'
@@ -987,6 +970,47 @@ const bestiary = useBestiaryStore()
     </dl>
   </aside>
 </template>
+</file>
+
+<file path="src/components/Header.vue">
+<script setup>
+import { RouterLink } from 'vue-router'
+// Navigation commune aux deux écrans ; noms de routes définis dans router/index.js.
+
+import { useBestiaryStore } from './UseBestiary.vue'
+
+
+const bestiary = useBestiaryStore()
+</script>
+
+<template>
+  <header class="border-b-4 border-double border-papier/50 bg-abysse/70">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5">
+      <div>
+      <p class="font-display text-sm tracking-[0.4em] text-algue">UNE SÉANCE DE MINUIT</p>
+      <p class="poster-title font-title text-4xl text-ocre sm:text-5xl">Le Bestiaire du Lac Noir</p>
+      <p class="font-display text-sm tracking-[0.4em] text-algue">Nombre de favoris : {{ bestiary.favoritesCount }}</p>
+      </div>
+      <!-- RouterLink change la vue sans recharger le document ni perdre le store. -->
+      <nav aria-label="Navigation principale" class="flex flex-wrap gap-3 font-display text-xl tracking-widest">
+        <RouterLink :to="{ name: 'bestiary' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Bestiaire</RouterLink>
+        <RouterLink :to="{ name: 'invocation' }" class="nav-link border-2 border-papier/70 px-4 py-1 hover:border-ocre hover:text-ocre focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ocre">Invoquer</RouterLink>
+      </nav>
+    </div>
+  </header>
+</template>
+
+<style scoped>
+/* scoped limite ces règles à ce composant. var lit une couleur définie dans main.css. */
+/* RouterLink indique automatiquement la route courante avec aria-current. */
+.nav-link[aria-current='page'] {
+  border-color: var(--color-ocre);
+  background-color: var(--color-ocre);
+  color: var(--color-encre);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+</style>
 </file>
 
 <file path="src/views/BestiaryView.vue">
