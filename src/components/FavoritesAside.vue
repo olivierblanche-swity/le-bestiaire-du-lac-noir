@@ -55,6 +55,18 @@ const bestiary = useBestiaryStore()
         <!-- toFixed(1) produit un texte avec une décimale, sans changer le nombre dans le store. -->
         <dd class="text-ocre">{{ bestiary.averageAttack.toFixed(1) }}</dd>
       </div>
+      <div class="flex justify-between font-display text-xl tracking-widest">
+        <dt>FAVORIS PUISSANTS A >= 30</dt>
+        <dd class="text-ocre">{{ bestiary.strongFavoritesCount }}</dd>
+      </div>
+      <div class="flex justify-between font-display text-xl tracking-widest">
+        <dt>DEFENSE TOTALE</dt>
+        <dd class="text-ocre">{{ bestiary.totalDefense }}</dd>
+      </div>
+      <div class="flex justify-between font-display text-xl tracking-widest">
+        <dt>DEFENSE MOYENNE</dt>
+        <dd class="text-ocre">{{ bestiary.averageDefense.toFixed(1) }}</dd>
+      </div>
     </dl>
   </aside>
 </template>

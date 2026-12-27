@@ -44,6 +44,22 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   const averageAttack = computed(() =>
     favoritesCount.value === 0 ? 0 : totalAttack.value / favoritesCount.value,
   )
+  const totalDefense = computed(() =>
+  favorites.value.reduce(
+    (sumDefense, creature) => sumDefense + creature.defense,
+    0,
+  ),
+)
+
+const averageDefense = computed(() =>
+  favoritesCount.value === 0
+    ? 0
+    : totalDefense.value / favoritesCount.value,
+)
+
+const strongFavoritesCount = computed(() =>
+  favorites.value.filter((creature) => creature.attack >= 30).length,
+)
 
   // Même action depuis une carte ou le panneau : ajouter ou retirer cet id de la sélection.
   function toggleFavorite(id) {
@@ -63,7 +79,17 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   // filter remplace les tableaux : conserver un accès réactif au store dans les composants.
   function remove(id) {
     // creation constante pour recevoir si ok ou annuler 
-    const isBanned = confirm("Voulez vous vraiment bannir cette creature ?");
+    const creatureToBan = creatures.value.find(
+    (creature) => creature.id === id,
+  )
+
+  if (!creatureToBan) {
+    return
+  }
+
+  const isBanned = confirm(
+    `Voulez vous vraiment bannir ${creatureToBan.name} ?`,
+  )
 
     // Bannir retire aussi la référence éventuelle dans les favoris.
     //si isBanned == True 
@@ -101,7 +127,7 @@ export const useBestiaryStore = defineStore('bestiary', () => {
   // Dans le store, les refs utilisent .value ; via bestiary, Pinia les lit automatiquement.
   return {
     creatures, favoriteIds,
-    favorites, favoritesCount, totalHp, totalAttack, averageAttack,
+    favorites, favoritesCount, totalHp, totalAttack, averageAttack,averageDefense,strongFavoritesCount,totalDefense,
     toggleFavorite, remove, add,
   }
 })

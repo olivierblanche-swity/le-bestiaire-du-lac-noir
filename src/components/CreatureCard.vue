@@ -13,6 +13,11 @@ const bestiary = useBestiaryStore()
 // computed recalcule ce résultat quand les données lues changent.
 // includes cherche l'id dans les favoris et renvoie true ou false.
 const isFavorited = computed(() => bestiary.favoriteIds.includes(props.creature.id))
+
+const emit = defineEmits(['idSend']);
+const sendId = () => {
+  emit("idSend", props.creature.id)
+}
 </script>
 
 <template>
@@ -30,8 +35,9 @@ const isFavorited = computed(() => bestiary.favoriteIds.includes(props.creature.
                 <p class="font-display text-sm tracking-widest text-encre/60">
                   N° {{ String(creature.id).padStart(2, '0') }}
                 </p>
-                <h3 class="font-display text-3xl leading-none text-sang">
-                  {{ creature.name }}
+                <!-- emit pour envoyer l id de la creature afin de l afficher dans CreaturesList-->
+                <h3 class="font-display text-3xl leading-none text-sang"><a href="#" @click.prevent ="sendId">{{ creature.name }}</a>
+                  
                 </h3>
               </div>
               <span
@@ -56,6 +62,7 @@ const isFavorited = computed(() => bestiary.favoriteIds.includes(props.creature.
                 <dt class="font-display text-sm tracking-widest">♦ Défense</dt>
                 <dd class="font-display text-3xl leading-none">{{ creature.defense }}</dd>
               </div>
+              
             </dl>
 
             <!-- @click appelle une action du store. Le texte et la couleur suivent isFavorited.
